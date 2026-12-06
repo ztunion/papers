@@ -2,7 +2,7 @@
 
 *Current research, applications, and the December 2026 disclosures*
 
-December 6, 2026
+<br>
 
 # Executive summary
 

@@ -355,3 +355,8 @@ ZTUnion (Zero Trust Union) is a security company in Portland, Oregon. It builds 
 66. NSA, The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ, ver. 2.1, Dec. 2024\.
 
 67. Saltzer and Schroeder, The Protection of Information in Computer Systems, Proceedings of the IEEE 63(9), 1975\.
+
+##
+© 2026 ZTUnion LLC. All rights reserved.
+<br>
+michael@ztunion.com

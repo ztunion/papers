@@ -10,7 +10,7 @@ December 6, 2026 · ZTUnion LLC
 
 In light of recent disclosures, guidance, announcements, and speculations, this paper reviews how AI is changing cryptography and how cryptography protects AI, and closes with immediate steps for security teams.
 
-In late November, unverified rumors spread that an AI lab had broken RSA-2048. On December 2, U.S. agencies said frontier AI labs had disclosed weaknesses in some cryptography in current use. Three days later, Anthropic and OpenAI said their researchers had found them, without naming the algorithms. Chrome and Edge now plan to distrust certificate-authority keys on P-256, a widely used elliptic curve. Several companies have moved up their own post-quantum deadlines, but U.S. and UK government deadlines have not yet changed.
+In late November, unverified rumors spread that an AI lab had broken RSA-2048. On December 2, U.S. agencies said frontier AI labs had disclosed weaknesses in some cryptography in current use. Three days later, Anthropic and OpenAI said their researchers had found them, without naming the algorithms. Chrome and Edge now plan to distrust certificate-authority keys on P-256, a widely used elliptic curve. On December 6, the Ethereum Foundation said BN254, a curve used in zero-knowledge proofs, should be treated as insecure. Several companies have moved up their own post-quantum deadlines, but U.S. and UK government deadlines have not yet changed.
 
 AI now helps find weaknesses in cryptographic algorithms and their implementations, check security proofs and code, and locate cryptography that has to be replaced. Cryptography in turn protects the hardware, software, network, and identity stack that AI shares with conventional systems. It secures boot chains; proves what hardware and software are running; signs applications, models, and data provenance; encrypts data at rest and in transit; and authenticates users, devices, and agents. If the underlying algorithms are weakened, so is the security of both.
 
@@ -20,7 +20,7 @@ The main defenses are visibility, crypto agility, and resilience. Visibility mea
 
 ## What happened
 
-These events, from November 29 to December 5, 2026, prompted this paper. The timeline will be updated as details of the disclosures are released.
+These events, from November 29 to December 6, 2026, prompted this paper. The timeline will be updated as details of the disclosures are released.
 
 * By November 29: An unverified rumor that a frontier AI lab had broken RSA-2048 had spread on social media. No factored key or paper was published, and no lab confirmed it.\[1\]
 
@@ -55,6 +55,8 @@ These events, from November 29 to December 5, 2026, prompted this paper. The tim
 
 * December 5: Anthropic and OpenAI said their researchers had separately found the weaknesses while testing unreleased models; these are unrelated to Anthropic's lattice papers. Neither company has named the affected algorithms or published details. The companies say the weaknesses lie in the underlying mathematics and do not affect NIST's post-quantum standards.\[16\]
 
+* December 6: The Ethereum Foundation said BN254, a pairing-friendly elliptic curve used in zero-knowledge proofs, should be treated as insecure, including against classical attackers. It did not describe the attack or say who found it. Ethereum's base layer is not affected, but privacy applications such as Tornado Cash are.\[68\]
+
 Unofficial posts and press reports added rumors and conflicting readings. Several companies moved up their own post-quantum deadlines.\[16\]\[17\] U.S. and UK government post-quantum deadlines have not yet changed.\[6\]\[10\]
 
 ## Recent AI-assisted attacks on cryptography
@@ -84,7 +86,7 @@ Every AI result still needs people to check the mathematics, reproduce the work,
 
 The weaknesses AI found in cryptography in current use have not been disclosed, and outside reviewers cannot yet check them (see What happened). Anthropic and OpenAI say the weaknesses lie in the underlying mathematics, have always existed, and are unrelated to Anthropic's lattice papers. The companies have restricted access to the findings and are not publishing their methods.\[16\] The NSA named P-384 or stronger as the classical fallback for national security systems.\[6\]
 
-No agency or lab has named the affected algorithms or said whether P-256 is among them. Mozilla, which was not briefed, understands the disclosures to concern classical cryptanalysis. It assumes such a capability may be within reach of well-resourced actors and would be an "immediate but narrow threat."\[13\] Read together, the statements suggest a classical attack on today's quantum-vulnerable public-key algorithms, though none says so directly. Some cryptographers, including Filippo Valsorda, read the NSA advisory as pointing to 256-bit elliptic curves: P-256, X25519, and Ed25519.\[7\] Others note that national security systems already had to use P-384, so the advisory may simply restate policy.\[8\] P-256 offers about 128 bits of security and P-384 about 192.\[26\] If an attack is specific to 256-bit curves, P-384 buys margin. It is only an interim step: P-384 is also quantum-vulnerable, and NIST deprecates it after 2030 and disallows it after 2035.\[27\]
+No agency or lab has named the affected algorithms or said whether P-256 is among them. Mozilla, which was not briefed, understands the disclosures to concern classical cryptanalysis. It assumes such a capability may be within reach of well-resourced actors and would be an "immediate but narrow threat."\[13\] Read together, the statements suggest a classical attack on today's quantum-vulnerable public-key algorithms, though none says so directly. Some cryptographers, including Filippo Valsorda, read the NSA advisory as pointing to 256-bit elliptic curves: P-256, X25519, and Ed25519.\[7\] Others note that national security systems already had to use P-384, so the advisory may simply restate policy.\[8\] P-256 offers about 128 bits of security and P-384 about 192.\[26\] If an attack is specific to 256-bit curves, P-384 buys margin. It is only an interim step: P-384 is also quantum-vulnerable, and NIST deprecates it after 2030 and disallows it after 2035.\[27\] The Ethereum Foundation now treats BN254, a 254-bit pairing-friendly curve, as insecure against classical attackers, but has not described the attack or linked it to the labs' findings.\[68\]
 
 If that reading is right, the exposure reaches beyond web servers. Some certificate authority (CA) keys use P-256, as does every Certificate Transparency log in Chrome's list as of December 2026, though a forged log signature alone cannot forge a certificate.\[28\] Some heavily used intermediates, such as Google Trust Services' WE1, still use P-256.\[29\] AI systems depend on the curve too: Intel's TEE attestation signs with P-256, while AMD's uses P-384.\[30\]\[31\] C2PA provenance records can be signed with ES256, the standard elliptic-curve signature algorithm (ECDSA) on P-256. The reference signing tool uses it by default.\[32\] Agent credentials can use it too (Section 11).\[33\]
 
@@ -357,6 +359,8 @@ ZTUnion (Zero Trust Union) is a security company in Portland, Oregon. It builds 
 66. NSA, The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ, ver. 2.1, Dec. 2024\.
 
 67. Saltzer and Schroeder, The Protection of Information in Computer Systems, Proceedings of the IEEE 63(9), 1975\.
+
+68. Drake and Sanso (Ethereum Foundation), A security warning about the BN254 curve, Dec. 6, 2026\.
 
 ##
 © 2026 ZTUnion LLC. All rights reserved.

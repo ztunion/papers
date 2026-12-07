@@ -90,15 +90,15 @@ If that reading is right, the exposure reaches beyond web servers. Some certific
 
 Browser vendors are acting without confirmation of the targets.\[34\] For certificates, Chrome recommends P-384, RSA-3072, or stronger, and for key exchange the hybrid X25519MLKEM768.\[14\] CA keys matter most: they sign every certificate beneath them, and a forged CA signature would let an attacker impersonate sites in real time. Mozilla is evaluating how to move the Web PKI, the certificate system browsers use to verify websites, off P-256.\[13\] Public certificates have no post-quantum option yet; Edge is working toward Merkle Tree Certificates, a post-quantum option, for early 2027.\[15\]
 
-## 3\. Implementation flaws and side channels
+### 3\. Implementation flaws and side channels
 
 Sound mathematics can still fail in code or hardware. The models that search for mathematical weaknesses also find bugs in cryptographic libraries; Anthropic reported that the flaws Claude found came from incorrect implementation, not from the algorithms.\[18\] Defenders who run these tools first benefit.
 
 Hardware also leaks secrets through power draw, electromagnetic emissions, and timing, and machine learning is good at reading those signals. A 2026 study trained a conventional deep-learning model on a device the attacker controlled. It then recovered one encapsulation's ML-KEM shared secret from a single power trace of an embedded device. In a hybrid protocol, that secret alone does not reveal the session key, which also depends on the classical part. The study did not recover long-term keys and does not affect ML-KEM's mathematics.\[23\] Masking and shuffling are the standard countermeasures; constant-time code alone is not enough.
 
-# AI as builder and verifier
+## AI as builder and verifier
 
-## 4\. Formal verification and code understanding
+### 4\. Formal verification and code understanding
 
 AI can explain unfamiliar code, trace protocol behavior, and draft proofs. The results that hold up pair the AI with a proof checker that verifies each step independently.
 
@@ -106,19 +106,19 @@ Google DeepMind's AlphaProof Code used AI agents and the Lean proof checker to p
 
 ShannonProver, a 2026 research system, uses AI agents to write cryptographic security proofs, with a cryptographer still defining the goal and the proof structure.\[38\]
 
-## 5\. Algorithm design and parameter tuning
+### 5\. Algorithm design and parameter tuning
 
 AI has started to help choose parameters and propose designs. Homomorphic encryption is complex to implement and slow to run, and its speed, security, and precision depend on parameter choices. A 2026 study used machine learning to pick the fastest configuration that met a security target set in advance for each type of task. Its abstract claims at least 128-bit security, yet one workload lists an 80-bit minimum, below NIST's 112-bit benchmark for protecting federal information. The model enforces the target, but people choose it.\[39\]\[26\] Further out, a December 2026 preprint describes an AI pipeline for generating candidate algorithms. It is a design only, with no implementation.\[40\]
 
 This work is early. An AI-designed or AI-tuned algorithm needs stated assumptions and sustained independent cryptanalysis before anyone deploys it. Passing tests is not a security proof.
 
-## 6\. Cryptographic inventory and migration
+### 6\. Cryptographic inventory and migration
 
 Post-quantum migration starts with an inventory of the algorithms, keys, certificates, and protocols a system uses, and where they sit. A cryptographic bill of materials (CBOM) records this in machine-readable form. Building one is hard because cryptography hides in custom code, configuration files, and third-party components. IBM Research is training an AI code model to generate a CBOM from source code and suggest fixes for misuse and quantum-safe replacements.\[41\]
 
-# Cryptography protecting AI
+## Cryptography protecting AI
 
-## 7\. Privacy-enhancing cryptography
+### 7\. Privacy-enhancing cryptography
 
 These techniques limit what a remote AI service, or a partner organization, learns about prompts, records, and training data:
 
@@ -136,7 +136,7 @@ FHE now supports some encrypted inference, but speed, memory, and model compatib
 
 A privacy tool is only as safe as the cryptography under it. Some tools, such as ECDH-based PSI, use elliptic-curve key exchange. If the December disclosures affect those curves, these tools are affected too (Section 2). FHE rests instead on Ring-LWE, a lattice problem that uses the same kind of rings Anthropic's algorithm targets.\[22\]\[43\] Anthropic's result is asymptotic, meaning it helps only at very large ring sizes. FHE uses larger rings than ML-KEM, but today's deployments are not shown to be vulnerable.\[43\] FHE built on plain, unstructured LWE, such as GSW, falls outside the attack.\[44\]
 
-## 8\. Confidential computing
+### 8\. Confidential computing
 
 Confidential computing is a privacy approach now used by major providers for large-model inference. A trusted execution environment (TEE) runs the workload in hardware-isolated memory. CPU TEEs encrypt that memory; NVIDIA's H100 GPUs rely on access control instead, and transfers between CPU and GPU are encrypted.\[45\]\[46\] Before sending data, the client checks a signed report from the chip, called an attestation, showing what hardware and software are running. Apple's Private Cloud Compute on Google Cloud works this way.\[47\] Model owners can also release weight keys only to workloads that pass attestation.\[48\]
 
@@ -146,13 +146,13 @@ Limits remain. Attestation proves which build is running, not that it is free of
 
 Even with confidential computing, the security and integrity of AI inference and training depend on the whole IT stack: hardware, software, network, and identity and access management (IAM), including authorization. Cryptographic controls are at the core of every layer. They include secure boot chains, signed code and models, signed data provenance, encrypted data at rest and in transit, user, device, and agent authentication, and the keys behind them.
 
-# Cryptography for trust in AI
+## Cryptography for trust in AI
 
-## 9\. Proving which model produced an answer
+### 9\. Proving which model produced an answer
 
 When a company serves an AI model through an API, users cannot see which model actually answered. Provable inference uses cryptography to close that gap. The provider publishes a commitment, a cryptographic fingerprint of its weights, and a zero-knowledge proof shows that each answer came from the committed model without revealing the weights. The approach is still a research prototype: Anthropic's FlashProve needed 70 to 95 times the GPU time of ordinary inference. Its proofs rest only on hash functions, not on public-key cryptography. Unlike the attestation and provenance tools in Sections 8 and 10, they would survive a classical or quantum break in public-key algorithms, though not a broken hash function.\[52\]
 
-## 10\. Labeling AI-generated content
+### 10\. Labeling AI-generated content
 
 A separate question is whether a piece of content was made by AI at all. The main cryptographic tool is a signed provenance record, and it does not settle the question on its own.
 
@@ -160,7 +160,7 @@ C2PA, the Coalition for Content Provenance and Authenticity, publishes an indust
 
 Signatures fail in two ways. A signature can be stripped from a file, leaving no record, and a missing record proves nothing. A signature can also be valid on a fake: a flaw in the signing device, a stolen signing key, or a broken signature algorithm can each produce one.
 
-## 11\. Identity and authorization for AI agents
+### 11\. Identity and authorization for AI agents
 
 AI agents call APIs and act for users and for other agents. Many early deployments hand agents long-lived API keys and bearer tokens, which work for whoever holds them. Key-bound tokens, such as OAuth DPoP tokens, reduce the risk: the holder must also prove it has the matching private key.\[53\] They do not help if the key itself is stolen.
 
@@ -172,15 +172,15 @@ A further step, consistent with the tenet that policy enforcement sit outside th
 
 A verifiable identity shows which agent or workload holds a key; it does not by itself authorize a particular action. For agent systems, this puts key management, credential custody, delegation, and per-action authorization at the center of the design.
 
-# Effects on standards and timelines
+## Effects on standards and timelines
 
-## 12\. Shorter planning horizons
+### 12\. Shorter planning horizons
 
 Cryptographic standards may not stay safe as long as planned. NIST called it prudent and urgent to re-evaluate how long quantum-vulnerable algorithms will stay adequate.\[12\] Two pressures drive this: "harvest now, decrypt later" quantum attacks on recorded traffic, and classical cryptanalysis, which needs no quantum computer and brings the same risk nearer. If an attack reaches P-256 or X25519 key exchange, traffic recorded today under them could be decrypted once that attack becomes cheap, unless it also used a post-quantum hybrid. Chrome and Edge have already set a deadline for P-256 CA keys (see What happened). Anthropic and OpenAI have moved their own migration to post-quantum cryptography forward from several years out to the first half of 2027.\[16\]
 
 Attackers have the same tools. NIST warns they could use them to find unknown weaknesses, especially in algorithms that have had little scrutiny.\[57\] Anthropic and OpenAI are adding safeguards to stop their models from helping develop new attacks on widely used cryptography.\[16\] Review lowers the risk without removing it. The two labs say the weaknesses have always been in the mathematics. That suggests public review had missed them, though the labs do not say so. If the reading of the December disclosures is right, P-256, one of the most studied curves in use, is weaker than assumed.
 
-## 13\. Crypto agility
+### 13\. Crypto agility
 
 Crypto agility is the ability to replace cryptographic algorithms in protocols, software, hardware, and firmware without disrupting operations.\[58\] If AI finds weaknesses faster, the time between a published attack and a needed replacement shrinks, so agility becomes a requirement rather than good practice.\[5\] Bruce Schneier argues that the defense is the same against quantum computers, AI, and very smart humans: crypto agility.\[59\]
 
@@ -188,7 +188,7 @@ Agility is decided mostly at design time, in code and in technology choices. Sta
 
 In technology selection, prefer protocols that negotiate algorithms, libraries and hardware security modules that can add new algorithms, and devices that can be updated in the field. Hybrids such as X25519MLKEM768 help: they stay secure if either algorithm holds. Negotiation must still block attackers from forcing a weaker algorithm. Hardware roots of trust are the hardest choice to undo. Intel's attestation root, which today anchors both SGX and TDX quotes, uses a 256-bit elliptic-curve key and is valid until 2049.\[60\]\[30\]
 
-## 14\. Information-theoretic security
+### 14\. Information-theoretic security
 
 Almost all cryptography in this paper is computationally secure: it holds only while certain problems stay hard to solve, and AI and quantum computers attack exactly that. Information-theoretic schemes need no such assumption. Their security comes from the attacker lacking enough information, not from a hard problem, so no cryptanalytic advance can break them, though implementations can still fail. Bruce Schneier notes that if public-key cryptography fell, systems would have to fall back on keys shared in advance.\[59\]
 
@@ -196,7 +196,7 @@ The practical example is threshold secret sharing, such as Shamir's.\[61\] A key
 
 NIST is evaluating submissions toward possible future standards for threshold schemes, with post-quantum ones in scope.\[62\] Research protocols apply the same idea to key establishment, deriving keys from pre-shared secrets with information-theoretic security; examples include ITSAKE and Distributed Symmetric Key Establishment.\[63\]\[64\] Information-theoretic schemes cannot replace public-key cryptography, because they need secrets shared in advance. They make the overall system more resilient. A symmetric key or credential held as shares stays confidential even if public-key algorithms fall, and can serve as a root for rebuilding trust after a break.
 
-# Practical implications
+## Practical implications
 
 Start with visibility: an inventory, such as a cryptographic bill of materials (CBOM), of where each algorithm and key is used, because every step below depends on it. Then take six steps; the first two are the most urgent.
 
@@ -212,17 +212,17 @@ Fifth, AI systems. For sensitive workloads, use confidential computing, privacy-
 
 Sixth, agents. Give each agent a verifiable identity, but keep real credentials out of its hands (Section 11). One option is to hold them at the policy enforcement point as threshold shares (Section 14). That adds a control to operate: distributing shares and keeping a quorum of share custodians available. The overhead may be offset by lower remediation costs; the case for those savings is beyond the scope of this paper. On each call, the enforcement point should check who is asking, what action they want, and on which resource. This is complete mediation, a long-standing design principle, applied to agents.\[67\] Services that issue agent identities and tokens should choose the signing algorithm deliberately rather than default to ES256 (ECDSA on P-256). ES384, ECDSA on P-384, is an interim option; Ed25519 shares the suspected exposure, and post-quantum signatures for tokens are still being standardized.
 
-# Conclusion
+## Conclusion
 
 AI is speeding up the cryptographic lifecycle — attack, review, and redesign — and now finds weaknesses in cryptographic mathematics as well as in implementations. Anthropic and OpenAI researchers have separately found weaknesses in cryptography in current use, but the details are undisclosed. The companies say NIST's post-quantum standards are unaffected. AI and conventional systems share a stack that rests on cryptographic controls. If widely used public-key algorithms are among the targets, attestation, content provenance, and identities that rely on them are exposed. Expect more such findings and shorter deadlines. Chrome and Edge have already set a deadline for P-256, and NIST plans a more aggressive timeline for retiring quantum-vulnerable algorithms.
 
 Preparation does not depend on knowing the targets: it rests on visibility, agility, and resilience. Visibility means knowing where each algorithm and key is used. Agility means being able to replace algorithms as evidence changes. Resilience means the most valuable keys and credentials stay protected even if an algorithm fails, for example by holding them as threshold shares. Also test implementations and keep credentials out of agents' hands.
 
-# About ZTUnion
+## About ZTUnion
 
 ZTUnion (Zero Trust Union) is a security company in Portland, Oregon. It builds runtime authorization and credential-custody controls for machine identities, APIs, and AI agents: credentials stay out of agents' hands, and each call is checked before it runs. More at [ztunion.com](https://www.ztunion.com/).
 
-# Sources
+## Sources
 
 1. SOCRadar, RSA-2048 Is Not Broken: What's Behind the AI Lab Rumor, Nov. 30, 2026 (updated Dec. 3).
 

@@ -6,7 +6,7 @@ December 6, 2026 · ZTUnion LLC
 <br>
 <br>
 
-# Executive summary
+## Executive summary
 
 In light of recent disclosures, guidance, announcements, and speculations, this paper reviews how AI is changing cryptography and how cryptography protects AI, and closes with immediate steps for security teams.
 
@@ -18,7 +18,7 @@ So far, no published AI result breaks a deployed standard (see the table below),
 
 The main defenses are visibility, crypto agility, and resilience. Visibility means knowing where each algorithm and key is used, for example through a cryptographic bill of materials (CBOM). Agility means being able to replace algorithms as evidence changes. Resilience means the most valuable keys and credentials stay protected even if an algorithm fails.
 
-# What happened
+## What happened
 
 These events, from November 29 to December 5, 2026, prompted this paper. The timeline will be updated as details of the disclosures are released.
 
@@ -57,7 +57,7 @@ These events, from November 29 to December 5, 2026, prompted this paper. The tim
 
 Unofficial posts and press reports added rumors and conflicting readings. Several companies moved up their own post-quantum deadlines.\[16\]\[17\] U.S. and UK government post-quantum deadlines have not yet changed.\[6\]\[10\]
 
-# Recent AI-assisted attacks on cryptography
+## Recent AI-assisted attacks on cryptography
 
 The table summarizes recent AI-assisted results; Sections 1–3 give the details.
 
@@ -70,9 +70,9 @@ The table summarizes recent AI-assisted results; Sections 1–3 give the details
 | Implementation attacks (flaws in code or leaks from hardware; the math is unaffected) | Single-trace power side channel | ML-KEM on an embedded device | Profiled lab experiment with a conventional deep-learning model; recovers one ML-KEM encapsulation secret, no long-term key recovery | \[23\] |
 |  | Bugs in cryptographic libraries | Software that implements the algorithms | Found by Claude in 2026; the errors are in the code, not the algorithms | \[18\] |
 
-# AI as analyst and attacker
+## AI as analyst and attacker
 
-## 1\. Cryptanalysis
+### 1\. Cryptanalysis
 
 AI can read the literature, propose approaches, write attack code, and test whether an attack works. In 2026 Anthropic reported two such results.\[18\] The first cut the cost of full key recovery on HAWK-256, a reduced version of a NIST post-quantum signature candidate, from about 2^64 operations to 2^38. Anthropic says this effectively halves HAWK's security level, so keys would need to roughly double; HAWK's larger sizes remain out of practical reach. The HAWK team withdrew HAWK from NIST's process on July 29, 2026, judging larger keys uncompetitive.\[19\] The second attacks a cut-down AES-128 with seven of its ten rounds, the repeated scrambling steps. Cryptanalysts break cut-down versions to measure a cipher's safety margin. This one would need about 2^105 messages chosen by the attacker, far more than any real system encrypts, and full AES is unaffected.\[20\]
 
@@ -80,7 +80,7 @@ Anthropic also reported a theoretical quantum algorithm for certain structured-l
 
 Every AI result still needs people to check the mathematics, reproduce the work, and test it against real parameters and threat models.
 
-## 2\. The undisclosed advances
+### 2\. The undisclosed advances
 
 The weaknesses AI found in cryptography in current use have not been disclosed, and outside reviewers cannot yet check them (see What happened). Anthropic and OpenAI say the weaknesses lie in the underlying mathematics, have always existed, and are unrelated to Anthropic's lattice papers. The companies have restricted access to the findings and are not publishing their methods.\[16\] The NSA named P-384 or stronger as the classical fallback for national security systems.\[6\]
 

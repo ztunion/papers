@@ -10,13 +10,13 @@ ZTUnion LLC maintains this paper and updates it as attack estimates change.
 
 This paper was written with AI assistance. Its figures are order-of-magnitude estimates and scenarios built on stated assumptions and published sources. They are not measurements. The quantum figures depend on hardware that does not yet exist.
 
-The figures reflect attacks known publicly as of December 2026. They do not cover undisclosed attacks, including findings AI companies reported to the U.S. government in December 2026 (Anthropic and OpenAI joint statement, December 5, 2026). The companies have not named the affected algorithms. Schneier (The Guardian, December 2026) writes that one may be an elliptic-curve attack. After an NSA advisory, vendors began moving away from P-256: Chrome and Edge will stop trusting P-256 certificate-authority keys from March 15, 2027, Windows will remove P-256 root certificates on February 23, 2027, and Mozilla is preparing a similar move. No practical attack on P-256 has been disclosed. If one emerges, the ECC rows will change.
+The figures reflect attacks known publicly as of December 2026. They do not cover undisclosed attacks, including findings AI companies reported to the U.S. government in December 2026 (Anthropic and OpenAI joint statement, December 5, 2026). The companies have not named the affected algorithms and say the findings do not affect NIST's post-quantum standards. Schneier (The Guardian, December 2026) writes that one may be an elliptic-curve attack. Separately, citing the NSA's December 2 advisory, Chrome and Edge announced they will stop trusting P-256 certificate-authority keys by March 15, 2027, and Mozilla is evaluating interim mitigations for P-256 in the Web PKI. Whether these moves respond to the undisclosed findings is not confirmed, and no practical attack on P-256 has been disclosed. If one emerges, the ECC rows will change.
 
 Check the primary sources before using these figures in security, procurement, compliance or policy decisions. This is not legal, regulatory or investment advice.
 
 ## Summary
 
-The cost of breaking each algorithm can be estimated in one unit: how long the whole world would take to use the same amount of electricity. That puts classical and quantum attacks on one scale, as one input to migration planning.
+Where a usable energy model exists, the cost of breaking each algorithm is estimated in one unit: how long the whole world would take to use the same amount of electricity. That puts classical and quantum attacks on one scale, as one input to migration planning.
 
 Classical attacks on AES-128 take about $2\times10^{7}$ years of global electricity; on P-256, about $3\times10^{8}$ years. A cryptographically relevant quantum computer cuts RSA-2048 to a few seconds of global electricity, over a run of under a week, and 256-bit elliptic curves to 3–10 milliseconds' worth, over a run of under half an hour. Bigger RSA and ECC keys barely help: under this paper's model, Shor's cost grows only with about the cube of key size. AES, ML-KEM and ML-DSA are not exposed to Shor's algorithm. Known quantum attacks lower their cost but leave it out of reach.
 
@@ -28,17 +28,17 @@ Operators mean something else: recovering keys from deployed systems at a cost a
 
 ## Key length and security strength
 
-Key length is the size of the key in bits: AES-128 uses a 128-bit key, RSA-3072 a 3072-bit modulus, and P-256 a 256-bit curve. Security strength is the work the best known classical attack needs: n-bit security means about $2^{n}$ operations. The two differ because each algorithm falls to a different attack. AES-128, RSA-3072 and P-256 have very different key lengths but the same 128-bit security. In this paper, "n-bit security" always means security strength; key lengths appear only in algorithm names.
+Key length is the size of the key in bits: AES-128 uses a 128-bit key, RSA-3072 a 3072-bit modulus, and P-256 a 256-bit curve. Security strength is a rough equivalence to the work of a reference attack: n-bit security means work comparable to about $2^{n}$ operations, not that every algorithm takes exactly $2^{n}$ operations. The two differ because each algorithm falls to a different attack. AES-128, RSA-3072 and P-256 have very different key lengths but the same 128-bit security. In this paper, "n-bit security" always means security strength; key lengths appear only in algorithm names.
 
 ## Attacks
 
-- Brute force (AES): try every key. A k-bit key takes $2^{k-1}$ tries on average.
-- General number field sieve, GNFS (RSA): the fastest known classical way to factor an RSA modulus. Its cost grows faster than any polynomial in key size but far slower than brute force. That is why RSA keys are long.
-- Pollard rho (ECC): a random walk on the curve that finds the private key in about the square root of the group size in steps. A 256-bit curve therefore gives 128-bit security.
-- Lattice reduction (ML-KEM, ML-DSA): a search for short vectors in a high-dimensional lattice, mainly by sieving. Cost grows exponentially with lattice dimension.
-- Shor's algorithm (quantum; RSA, ECC): solves factoring and elliptic-curve discrete logarithms in polynomial time. A large enough quantum computer would end RSA and ECC security.
-- Grover's algorithm (quantum; AES): cuts brute force from $2^{k}$ to about $2^{k/2}$ steps in theory. It parallelizes poorly, so under realistic limits on run length the gain is much smaller.
-- Quantum sieving (ML-KEM, ML-DSA): a quantum speedup to lattice sieving that cuts the cost exponent by about 10%.
+- Brute force (AES): try every possible key until one works. A k-bit key has $2^{k}$ possibilities; on average the right one turns up halfway through, after $2^{k-1}$ tries. No known shortcut does much better against AES.
+- General number field sieve, GNFS (RSA): the fastest known classical way to factor an RSA modulus into its two secret primes. Its cost grows much more slowly than brute force, which is why RSA keys must be far longer than AES keys for the same security.
+- Pollard rho (ECC): the best known classical attack on an elliptic-curve private key. It takes a pseudo-random walk through points on the curve until two paths collide, which takes about the square root of the number of possible keys. That is why a 256-bit curve gives 128-bit security.
+- Lattice reduction (ML-KEM, ML-DSA): a lattice is every point you can reach by adding and subtracting whole-number multiples of a few basis vectors: a repeating, usually skewed grid in hundreds of dimensions. Breaking these schemes comes down to finding a very short vector in the lattice when you are given only long, skewed basis vectors. The main tool is sieving: start with a huge pool of lattice vectors, combine pairs that point in nearly the same direction to get shorter ones, keep the short ones, and repeat. The work grows exponentially with the lattice dimension.
+- Shor's algorithm (quantum; RSA, ECC): solves factoring and elliptic-curve discrete logarithms in polynomial time, rather than exponential or near-exponential time. A large enough quantum computer would break both RSA and ECC.
+- Grover's algorithm (quantum; AES): speeds up brute force to about the square root of the number of tries, $2^{k/2}$ instead of $2^{k}$, in theory. It gains little from parallel hardware, so under realistic time limits the real gain is much smaller.
+- Quantum sieving (ML-KEM, ML-DSA): the quantum version of lattice reduction. It uses quantum search to speed up the sieving step. For ML-KEM-512, that cuts the work by a factor of roughly 1,000 to 16,000 ($2^{10}$–$2^{14}$, assuming the hardest step works in about 400 dimensions), which is small next to the total. It also needs a large, fast quantum memory that may never be practical.
 
 ## Unit and method
 
@@ -60,7 +60,7 @@ Quantum: published qubit counts and runtimes (Gidney 2025 for RSA-2048; Babbush 
 
 ## Results
 
-| Algorithm | Security strength (bits) | NIST status | Classical attack | Classical (world electricity time) | Quantum attack | Quantum (world electricity time) |
+| Algorithm | Security strength (bits) | NIST status | Classical attack | Classical (world electricity time) | Quantum attack | Quantum attack estimate |
 |---|---|---|---|---|---|---|
 | AES-128 | 128 | Approved | Brute force ($2^{127}$) | $2\times10^{7}$ years | Grover | Impractical: about $2^{83}$–$2^{86}$ logical gates with no depth limit, up to about $2^{117}$ under NIST depth limits (Jaques et al. 2020; excludes error-correction overhead) |
 | AES-192 | 192 | Approved | Brute force | $3\times10^{26}$ years | Grover | Impractical |
@@ -104,9 +104,11 @@ Cat n is NIST's post-quantum security category. Concrete attack costs on post-qu
 | 4 | Collision search on SHA-384 / SHA3-384 | $2^{210}$ gates (SHA3-384 estimate) |
 | 5 | Key search on AES-256 | $2^{272}$ gates |
 
-¶ML-DSA-44 drops to category 1 if an approved random bit generator with less than 192 bits of security is used (NIST IR 8547, Table 3).
+¶ML-DSA-44 drops to category 1 if it is used with an approved random number generator rated below 192-bit security (NIST IR 8547, Table 3). ML-DSA draws random values when it generates keys, so a weaker generator lowers its rating.
 
-The secp256k1 quantum figures come from Babbush et al.; P-256 is inferred to cost about the same. Classically, secp256k1 is about 1.5× cheaper because its efficiently computable endomorphism speeds Pollard rho by about √3.
+Quantum entries are global-electricity equivalents where a resource estimate and the power assumption allow; the AES and post-quantum rows give gate counts or "Impractical" instead. Quantum figures for RSA-1024, RSA-3072, RSA-4096, P-224, P-384 and P-521 are this paper's cubic-scaling projections from the RSA-2048 and secp256k1 estimates, not published estimates for those sizes.
+
+The secp256k1 quantum figures come from Babbush et al.; P-256 is inferred to cost about the same. Classically, secp256k1 is a little cheaper to attack: its special structure (an efficiently computable endomorphism) lets Pollard rho run about √3 ≈ 1.7× faster, which the table's rounding shows as $2\times10^{8}$ vs. $3\times10^{8}$ years.
 
 ## Findings
 
@@ -153,9 +155,13 @@ The AES, ECC and quantum rows multiply well-established operation counts by assu
 - Anthropic, lattice cryptography papers and Lean 4 formalization, formal-math repository on GitHub (November 30, 2026): https://github.com/anthropics/formal-math/tree/main/lattices
 - Cryptography Incident Review Group, Initial Assessment of Anthropic's Findings on Lattice Cryptography (November 30, 2026): https://cirg.org/statements/1/
 - Anthropic and OpenAI, Joint statement on recent advances in cryptography (December 5, 2026): https://www.anthropic.com/news/joint-statement-cryptography
+- BleepingComputer, Google Chrome to block ECDSA P-256 CA certs amid cryptography warnings (December 4, 2026): https://bleepingcomputer.com/news/security/google-chrome-to-block-ecdsa-p-256-ca-certs-amid-cryptography-warnings
+- Reuters, Google, Mozilla move to ditch widely used cryptographic standard (December 6, 2026): https://www.chinadailyhk.com/hk/article/643805
+- Microsoft Edge team, Post-quantum certificate changes coming to Microsoft Edge (December 4, 2026): https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/
 - B. Schneier, AI's cryptography breakthroughs present a danger – and an opportunity, The Guardian (December 8, 2026): https://www.theguardian.com/commentisfree/2026/dec/08/ai-cryptography-digital-security
 - Ember, Global Electricity Review 2026 (global demand 31,779 TWh in 2025): https://ember-energy.org/latest-insights/global-electricity-review-2026/
 - U.S. Energy Information Administration, Electricity use in homes (about 10,500 kWh per household per year, 2020 RECS): https://www.eia.gov/energyexplained/use-of-energy/electricity-use-in-homes.php
+
 
 <br>
 

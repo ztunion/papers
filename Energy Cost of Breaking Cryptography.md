@@ -46,13 +46,13 @@ The unit is time of global electricity use: 1 year ≈ 30,000 TWh ≈ $1.1\times
 
 AES: $2^{k-1}$ expected trials at an assumed $10^{-11}$ J each. The rate is borrowed from Bitcoin SHA-256 mining chips (about 10–20 J/TH); no measured figure exists for AES key-search hardware.
 
-RSA: GNFS cost scaled with L[1/3, 1.923] from the RSA-896 record (September 2026): about 30 GPU-years, or about 180 MWh at an assumed 700 W per GPU. Scaling from the RSA-250 record (2020; about 2,700 core-years, or about 240 MWh at 10 W per core) gives figures about 9× higher. That gap reflects different hardware and software as well as the scaling model; it is not a controlled comparison.
+RSA: the GNFS cost is scaled up from the RSA-896 record (September 2026) using the standard GNFS growth formula, L[1/3, 1.923]. That run took about 30 GPU-years, or about 180 MWh at an assumed 700 W per GPU. Scaling from the older RSA-250 record (2020; about 2,700 CPU core-years, or about 240 MWh at 10 W per core) gives figures about 9× higher. The gap reflects different hardware and software, not just the formula, so the two are not a controlled comparison.
 
-ECC: Pollard rho with the negation map, $0.886\cdot2^{n/2}$ point additions at an assumed $10^{-10}$ J each.
+ECC: Pollard rho, the standard attack on elliptic curves. It takes about $0.886\cdot2^{n/2}$ steps on an n-bit curve, using the usual shortcut that every point and its negative give the same information. Each step is one elliptic-curve point addition, at an assumed $10^{-10}$ J.
 
 A gate is one elementary logic operation, such as an AND or XOR on bits. NIST measures attack cost as the number of gates a circuit would need, which does not depend on any particular hardware. "Logical gates" are the equivalent operations on error-corrected qubits.
 
-ML-KEM: published gate counts scaled against NIST's AES-128 floor of $2^{143}$ gates. ML-DSA: NIST category floors, because the Dilithium specification gives Core-SVP figures, not gate counts.
+ML-KEM: the Kyber designers' published gate counts for the best known lattice attacks, converted to energy at the same rate as AES. NIST's AES-128 benchmark of $2^{143}$ gates corresponds to the AES-128 row, so each extra bit doubles the energy. ML-DSA: the NIST category floor, because the Dilithium designers report security as Core-SVP, a simplified lattice-cost measure, not as gate counts.
 
 The per-operation energies for AES, ECC and GPUs are illustrative. In this model, a 100× change in energy per operation shifts a row by about 6.6 bits ($\log_2 100$).
 

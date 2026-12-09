@@ -16,7 +16,7 @@ Check the primary sources before using these figures in security, procurement, c
 
 ## Summary
 
-The cost of breaking each algorithm can be estimated in one unit: time of global electricity. That puts classical and quantum attacks on one scale, as one input to migration planning.
+The cost of breaking each algorithm can be estimated in one unit: how long the whole world would take to use the same amount of electricity. That puts classical and quantum attacks on one scale, as one input to migration planning.
 
 Classical attacks on AES-128 take about $2\times10^{7}$ years of global electricity; on P-256, about $3\times10^{8}$ years. A cryptographically relevant quantum computer cuts RSA-2048 to a few seconds of global electricity, over a run of under a week, and 256-bit elliptic curves to 3–10 milliseconds' worth, over a run of under half an hour. Bigger RSA and ECC keys barely help: under this paper's model, Shor's cost grows only with about the cube of key size. AES, ML-KEM and ML-DSA are not exposed to Shor's algorithm. Known quantum attacks lower their cost but leave it out of reach.
 

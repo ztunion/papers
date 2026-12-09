@@ -50,6 +50,8 @@ RSA: GNFS cost scaled with L[1/3, 1.923] from the RSA-896 record (September 2026
 
 ECC: Pollard rho with the negation map, $0.886\cdot2^{n/2}$ point additions at an assumed $10^{-10}$ J each.
 
+A gate is one elementary logic operation, such as an AND or XOR on bits. NIST measures attack cost as the number of gates a circuit would need, which does not depend on any particular hardware. "Logical gates" are the equivalent operations on error-corrected qubits.
+
 ML-KEM: published gate counts scaled against NIST's AES-128 floor of $2^{143}$ gates. ML-DSA: NIST category floors, because the Dilithium specification gives Core-SVP figures, not gate counts.
 
 The per-operation energies for AES, ECC and GPUs are illustrative. In this model, a 100× change in energy per operation shifts a row by about 6.6 bits ($\log_2 100$).

@@ -6,6 +6,7 @@ ZTUnion LLC maintains this paper and updates it as attack estimates change.
 
 <br>
 
+
 ## Disclaimer
 
 This paper was written with AI assistance. Its figures are order-of-magnitude estimates and scenarios built on stated assumptions and published sources. They are not measurements. The quantum figures depend on hardware that does not yet exist.
@@ -25,6 +26,10 @@ Classical attacks on AES-128 take about 2×10⁷ years of global electricity; on
 "Broken" means two things. Cryptographers use what Bruce Schneier calls "a rather peculiar definition of the word": any attack that beats an algorithm's expected security is a break, even one that needs a planet-sized computer running for a tenth of the age of the universe. Such a break exposes no one's email or bank account. It moves the mathematics forward. Anthropic's November 2026 lattice result is a theoretical break in this sense, not a break of deployed ML-KEM or ML-DSA.
 
 Operators mean something else: recovering keys from deployed systems at a cost an attacker can pay. By this paper's energy model, RSA-1024 and ECC-160 are within reach of an attacker with data-center-scale hardware; Weis, who factored RSA-896, reports that RSA-1024 is vulnerable to such attackers. RSA-2048 and P-256 will be within reach once a quantum computer meeting the published resource estimates exists. This paper estimates one component of an attacker's cost: energy.
+
+## Key length and security strength
+
+Key length is the size of the key in bits: AES-128 uses a 128-bit key, RSA-3072 a 3072-bit modulus, and P-256 a 256-bit curve. Security strength is the work the best known classical attack needs: n-bit security means about 2ⁿ operations. The two differ because each algorithm falls to a different attack. AES-128, RSA-3072 and P-256 have very different key lengths but the same 128-bit security. In this paper, "n-bit security" always means security strength; key lengths appear only in algorithm names.
 
 ## Attacks
 
@@ -63,17 +68,17 @@ Quantum: published qubit counts and runtimes (Gidney 2025 for RSA-2048; Babbush 
 | RSA-2048 | 112 | Approved; deprecated after 2030, disallowed after 2035 | GNFS | About 200 years | Shor (under 1M qubits, under 1 week) | 2–4 s (2–4 GWh) |
 | RSA-3072 | 128 | Approved; deprecated after 2030, disallowed after 2035 | GNFS | 8×10⁸ years§ | Shor | About 7–15 s |
 | RSA-4096 | About 140* | Approved; deprecated after 2030, disallowed after 2035 | GNFS | 2×10¹⁴ years§ | Shor | About 15–35 s |
-| ECC-160 | 80 | Disallowed (below 112-bit strength); verifying existing signatures allowed as legacy use | Pollard rho | About 30 s (about 30 GWh) | Shor | About 1–2 ms |
+| ECC-160 | 80 | Disallowed (below 112-bit strength) | Pollard rho | About 30 s (about 30 GWh) | Shor | About 1–2 ms |
 | P-224 | 112 | Approved; deprecated after 2030, disallowed after 2035 | Pollard rho | About 4,000 years | Shor | About 2–7 ms |
 | P-256 / secp256k1 | 128 | P-256: approved; deprecated after 2030, disallowed after 2035. secp256k1: not among NIST's recommended curves; allowed for blockchain-related applications (SP 800-186) | Pollard rho | 3×10⁸ years (secp256k1: 2×10⁸) | Shor (under 500k qubits, 18–23 minutes) | About 3–10 ms (3–10 MWh) |
 | P-384 | 192 | Approved; deprecated after 2030, disallowed after 2035 | Pollard rho | 5×10²⁷ years | Shor | About 10–35 ms |
 | P-521 | 256 | Approved; deprecated after 2030, disallowed after 2035 | Pollard rho | 2×10⁴⁸ years | Shor | About 25–85 ms |
-| ML-KEM-512 | 128 (Cat 1) | Approved (FIPS 203) | Lattice reduction | 1×10⁵ to 1×10¹⁴ years (central 6×10⁹)† | Quantum sieving (Shor does not apply) | Impractical (lower exponent than classical sieving; concrete cost depends on parameters) |
-| ML-KEM-768 | 192 (Cat 3) | Approved (FIPS 203) | Lattice reduction | About 8×10²⁸ years† | Quantum sieving | Impractical |
-| ML-KEM-1024 | 256 (Cat 5) | Approved (FIPS 203) | Lattice reduction | About 2×10⁵⁰ years† | Quantum sieving | Impractical |
-| ML-DSA-44 | 128 (Cat 2) | Approved (FIPS 204) | Lattice reduction | At least 1×10⁸ years‡ | Quantum sieving | Impractical |
-| ML-DSA-65 | 192 (Cat 3) | Approved (FIPS 204) | Lattice reduction | At least 3×10²⁶ years‡ | Quantum sieving | Impractical |
-| ML-DSA-87 | 256 (Cat 5) | Approved (FIPS 204) | Lattice reduction | At least 6×10⁴⁵ years‡ | Quantum sieving | Impractical |
+| ML-KEM-512 | 128 (Cat 1) | Approved (FIPS 203) | Lattice reduction (gate-count conversion) | 1×10⁵ to 1×10¹⁴ years (central 6×10⁹)† | Quantum sieving (Shor does not apply) | Impractical (lower exponent than classical sieving; concrete cost depends on parameters) |
+| ML-KEM-768 | 192 (Cat 3) | Approved (FIPS 203) | Lattice reduction (gate-count conversion) | About 8×10²⁸ years† | Quantum sieving | Impractical |
+| ML-KEM-1024 | 256 (Cat 5) | Approved (FIPS 203) | Lattice reduction (gate-count conversion) | About 2×10⁵⁰ years† | Quantum sieving | Impractical |
+| ML-DSA-44 | 128 (Cat 2) | Approved (FIPS 204) | NIST category floor | At least 1×10⁸ years‡ | Quantum sieving | Impractical |
+| ML-DSA-65 | 192 (Cat 3) | Approved (FIPS 204) | NIST category floor | At least 3×10²⁶ years‡ | Quantum sieving | Impractical |
+| ML-DSA-87 | 256 (Cat 5) | Approved (FIPS 204) | NIST category floor | At least 6×10⁴⁵ years‡ | Quantum sieving | Impractical |
 
 Strengths: NIST SP 800-57 Part 1 Rev. 5. Status: SP 800-131A Rev. 2, FIPS 203/204, SP 800-186 and NIST IR 8547 (final, October 27, 2026).
 
@@ -85,19 +90,21 @@ Strengths: NIST SP 800-57 Part 1 Rev. 5. Status: SP 800-131A Rev. 2, FIPS 203/20
 
 ‡NIST category floors (about 2¹⁴⁶, 2²⁰⁷ and 2²⁷² gates), not attack estimates.
 
+Strength values are NIST's comparison benchmarks. The energy figures come from different operation and energy models per algorithm and are not a calibrated ranking across algorithms.
+
 For ML-KEM and ML-DSA, bit values are shorthand for NIST's category benchmarks (1: AES-128 key search; 2: SHA-256 collision search; 3: AES-192; 5: AES-256), not separate strength estimates.
 
 The P-256 / secp256k1 quantum figures come from an estimate for secp256k1. P-256 should cost about the same. Classically, secp256k1 is about 1.5× cheaper because its efficiently computable endomorphism speeds Pollard rho by about √3.
 
 ## Findings
 
-Under these assumptions, classical attacks are limited by energy. 80-bit keys cost about 6 GWh (RSA-1024) to 30 GWh (ECC-160): 6 to 30 seconds of global electricity, within the energy budget of a large data center. 30 GWh is a year of electricity for about 2,800 US homes. 112-bit keys (RSA-2048, P-224) cost hundreds to thousands of years. 128-bit AES, RSA and ECC cost millions to hundreds of millions of years; ML-KEM-512 estimates span 1×10⁵ to 1×10¹⁴ years. At the assumed rate, AES-128 alone equals about four seconds of the Sun's total output. 256-bit keys exceed the mass-energy of the Milky Way.
+Under these assumptions, classical attacks are limited by energy. At 80-bit security (RSA-1024, ECC-160), the cost is about 6 to 30 GWh: 6 to 30 seconds of global electricity, within the energy budget of a large data center. 30 GWh is a year of electricity for about 2,800 US homes. At 112-bit security (RSA-2048, P-224), it is hundreds to thousands of years. At 128-bit security (AES-128, RSA-3072, P-256), it is millions to hundreds of millions of years; estimates for ML-KEM-512 span 1×10⁵ to 1×10¹⁴ years. At the assumed rate, AES-128 alone equals about four seconds of the Sun's total output. At 256-bit security, the cost exceeds the mass-energy of the Milky Way.
 
 Quantum attacks on RSA and ECC are limited by engineering. Gidney (2025) estimates factoring RSA-2048 in under a week on under a million noisy qubits: about 2–4 GWh. Babbush et al. (2026) estimate solving 256-bit ECDLP on secp256k1 with 1,200–1,450 logical qubits and 70–90 million Toffoli gates, in 18–23 minutes on under half a million physical qubits: about 3–10 MWh at the assumed draw, less than a classical attack on RSA-1024. Moving from RSA-2048 to RSA-4096, or from P-256 to P-521, raises the quantum cost about 8×. Classically, the same steps raise it 10¹² to 10⁴⁰×. Larger keys are no quantum defense.
 
-AES, ML-KEM and ML-DSA hold. Grover's algorithm halves the effective AES key length in theory but parallelizes poorly; under NIST's depth limits, AES-128 key search costs about 2⁸³–2¹¹⁷ logical gates, depending on the limit. Quantum sieving lowers the lattice-attack cost exponent only from about 0.292 to 0.257–0.265. Anthropic's November 2026 quasi-polynomial quantum algorithm for some module-lattice problems gains as the ring degree n grows. ML-KEM and ML-DSA fix n = 256 and raise security through the module rank k. The Cryptography Incident Review Group estimates the algorithm would need more than 2¹⁰⁰⁰ quantum operations against ML-KEM-512 and ML-DSA-44. Anthropic says the work lowers its long-term confidence in structured lattices compared with unstructured ones. That bears on algorithm agility, not on these figures. Yilei Chen's 2024 claim of a polynomial-time quantum LWE algorithm was withdrawn about a week later, after a bug was found.
+AES, ML-KEM and ML-DSA are not exposed to Shor's algorithm. Grover's algorithm halves the effective AES key length in theory but parallelizes poorly; under NIST's depth limits, AES-128 key search costs about 2⁸³–2¹¹⁷ logical gates, depending on the limit. Quantum sieving lowers the lattice-attack cost exponent only from about 0.292 to 0.257–0.265. Anthropic's November 2026 quasi-polynomial quantum algorithm for some module-lattice problems gains as the ring degree n grows. ML-KEM and ML-DSA fix n = 256 and raise security through the module rank k. The Cryptography Incident Review Group estimates the algorithm would need more than 2¹⁰⁰⁰ quantum operations against ML-KEM-512 and ML-DSA-44. Anthropic says the work lowers its long-term confidence in structured lattices compared with unstructured ones. That bears on algorithm agility, not on these figures. Yilei Chen's 2024 claim of a polynomial-time quantum LWE algorithm was withdrawn about a week later, after a bug was found. These statements describe current public results, not a guarantee against future advances.
 
-NIST IR 8547 (final) deprecates RSA and ECDSA signatures, EdDSA, and Diffie-Hellman, MQV and RSA key establishment at every approved strength after 2030 and disallows them under NIST standards and guidelines after 2035. High-value federal systems other than national security systems face earlier deadlines under Executive Order 14412 and OMB Memorandum M-26-15: 2030 for key establishment and 2031 for signatures. The November 2024 draft deprecated only the 112-bit sets after 2030.
+NIST IR 8547 (final) deprecates RSA and ECDSA signatures, EdDSA, and Diffie-Hellman, MQV and RSA key establishment at every approved strength (112 bits and above) after 2030 and disallows them under NIST standards and guidelines after 2035. High-value federal systems other than national security systems face earlier deadlines under Executive Order 14412 and OMB Memorandum M-26-15: 2030 for key establishment and 2031 for signatures. The November 2024 draft deprecated only the 112-bit sets after 2030.
 
 ## Limitations
 

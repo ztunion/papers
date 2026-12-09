@@ -42,7 +42,7 @@ Key length is the size of the key in bits: AES-128 uses a 128-bit key, RSA-3072 
 
 ## Unit and method
 
-The unit is time of global electricity use: 1 year ≈ 30,000 TWh ≈ $1.1\times10^{20}$ J, and 1 second ≈ 0.95 GWh. Global demand was 31,779 TWh in 2025 (Ember); rounding to 30,000 shifts no figure by more than 6%. The unit measures energy, not attack duration.
+The unit is time of global electricity use: 1 year ≈ 30,000 TWh ≈ $1.1\times10^{20}$ J, and 1 second ≈ 0.95 GWh. That is within 6% of Ember's 2025 figure of 31,779 TWh. It measures energy, not attack duration.
 
 AES: $2^{k-1}$ expected trials at an assumed $10^{-11}$ J each. The rate is borrowed from Bitcoin SHA-256 mining chips (about 10–20 J/TH); no measured figure exists for AES key-search hardware.
 

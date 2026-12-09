@@ -7,6 +7,7 @@ ZTUnion LLC maintains this paper and updates it as attack estimates change.
 <br>
 
 
+
 ## Disclaimer
 
 This paper was written with AI assistance. Its figures are order-of-magnitude estimates and scenarios built on stated assumptions and published sources. They are not measurements. The quantum figures depend on hardware that does not yet exist.
@@ -70,13 +71,14 @@ Quantum: published qubit counts and runtimes (Gidney 2025 for RSA-2048; Babbush 
 | RSA-4096 | About 140* | Approved; deprecated after 2030, disallowed after 2035 | GNFS | 2×10¹⁴ years§ | Shor | About 15–35 s |
 | ECC-160 | 80 | Disallowed (below 112-bit strength) | Pollard rho | About 30 s (about 30 GWh) | Shor | About 1–2 ms |
 | P-224 | 112 | Approved; deprecated after 2030, disallowed after 2035 | Pollard rho | About 4,000 years | Shor | About 2–7 ms |
-| P-256 / secp256k1 | 128 | P-256: approved; deprecated after 2030, disallowed after 2035. secp256k1: not among NIST's recommended curves; allowed for blockchain-related applications (SP 800-186) | Pollard rho | 3×10⁸ years (secp256k1: 2×10⁸) | Shor (under 500k qubits, 18–23 minutes) | About 3–10 ms (3–10 MWh) |
+| P-256 | 128 | Approved; deprecated after 2030, disallowed after 2035 | Pollard rho | 3×10⁸ years | Shor | About 3–10 ms (inferred from secp256k1) |
+| secp256k1 | 128 | Not among NIST's recommended curves; allowed for blockchain-related applications (SP 800-186) | Pollard rho | 2×10⁸ years | Shor (under 500k qubits, 18–23 minutes) | About 3–10 ms (3–10 MWh) |
 | P-384 | 192 | Approved; deprecated after 2030, disallowed after 2035 | Pollard rho | 5×10²⁷ years | Shor | About 10–35 ms |
 | P-521 | 256 | Approved; deprecated after 2030, disallowed after 2035 | Pollard rho | 2×10⁴⁸ years | Shor | About 25–85 ms |
 | ML-KEM-512 | 128 (Cat 1) | Approved (FIPS 203) | Lattice reduction (gate-count conversion) | 1×10⁵ to 1×10¹⁴ years (central 6×10⁹)† | Quantum sieving (Shor does not apply) | Impractical (lower exponent than classical sieving; concrete cost depends on parameters) |
 | ML-KEM-768 | 192 (Cat 3) | Approved (FIPS 203) | Lattice reduction (gate-count conversion) | About 8×10²⁸ years† | Quantum sieving | Impractical |
 | ML-KEM-1024 | 256 (Cat 5) | Approved (FIPS 203) | Lattice reduction (gate-count conversion) | About 2×10⁵⁰ years† | Quantum sieving | Impractical |
-| ML-DSA-44 | 128 (Cat 2) | Approved (FIPS 204) | NIST category floor | At least 1×10⁸ years‡ | Quantum sieving | Impractical |
+| ML-DSA-44 | 128 (Cat 2)¶ | Approved (FIPS 204) | NIST category floor | At least 1×10⁸ years‡ | Quantum sieving | Impractical |
 | ML-DSA-65 | 192 (Cat 3) | Approved (FIPS 204) | NIST category floor | At least 3×10²⁶ years‡ | Quantum sieving | Impractical |
 | ML-DSA-87 | 256 (Cat 5) | Approved (FIPS 204) | NIST category floor | At least 6×10⁴⁵ years‡ | Quantum sieving | Impractical |
 
@@ -92,9 +94,19 @@ Strengths: NIST SP 800-57 Part 1 Rev. 5. Status: SP 800-131A Rev. 2, FIPS 203/20
 
 Strength values are NIST's comparison benchmarks. The energy figures come from different operation and energy models per algorithm and are not a calibrated ranking across algorithms.
 
-For ML-KEM and ML-DSA, bit values are shorthand for NIST's category benchmarks (1: AES-128 key search; 2: SHA-256 collision search; 3: AES-192; 5: AES-256), not separate strength estimates.
+Cat n is NIST's post-quantum security category. Concrete attack costs on post-quantum schemes, especially quantum ones, are hard to pin down, so NIST rates them against well-understood reference attacks instead of giving exact bit strengths. A scheme meets a category when attacks on it require resources comparable to or greater than the category's reference attack, across the metrics NIST considers relevant. For ML-KEM and ML-DSA, the bit values are shorthand for these benchmarks, not separate strength estimates.
 
-The P-256 / secp256k1 quantum figures come from an estimate for secp256k1. P-256 should cost about the same. Classically, secp256k1 is about 1.5× cheaper because its efficiently computable endomorphism speeds Pollard rho by about √3.
+| Category | At least as hard as | Approximate classical cost |
+|---|---|---|
+| 1 | Key search on AES-128 | 2¹⁴³ gates |
+| 2 | Collision search on SHA-256 / SHA3-256 | 2¹⁴⁶ gates (SHA3-256 estimate) |
+| 3 | Key search on AES-192 | 2²⁰⁷ gates |
+| 4 | Collision search on SHA-384 / SHA3-384 | 2²¹⁰ gates (SHA3-384 estimate) |
+| 5 | Key search on AES-256 | 2²⁷² gates |
+
+¶ML-DSA-44 drops to category 1 if an approved random bit generator with less than 192 bits of security is used (NIST IR 8547, Table 3).
+
+The secp256k1 quantum figures come from Babbush et al.; P-256 is inferred to cost about the same. Classically, secp256k1 is about 1.5× cheaper because its efficiently computable endomorphism speeds Pollard rho by about √3.
 
 ## Findings
 
@@ -144,6 +156,7 @@ The AES, ECC and quantum rows multiply well-established operation counts by assu
 - B. Schneier, AI's cryptography breakthroughs present a danger – and an opportunity, The Guardian (December 8, 2026): https://www.theguardian.com/commentisfree/2026/dec/08/ai-cryptography-digital-security
 - Ember, Global Electricity Review 2026 (global demand 31,779 TWh in 2025): https://ember-energy.org/latest-insights/global-electricity-review-2026/
 - U.S. Energy Information Administration, Electricity use in homes (about 10,500 kWh per household per year, 2020 RECS): https://www.eia.gov/energyexplained/use-of-energy/electricity-use-in-homes.php
+
 
 <br>
 

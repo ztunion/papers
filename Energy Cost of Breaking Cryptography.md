@@ -6,8 +6,6 @@ ZTUnion LLC maintains this paper and updates it as attack estimates change.
 
 <br>
 
-ZTUnion LLC maintains this paper and updates it as attack estimates change.
-
 ## Disclaimer
 
 This paper was written with AI assistance. Its figures are order-of-magnitude estimates and scenarios built on stated assumptions and published sources. They are not measurements. The quantum figures depend on hardware that does not yet exist.

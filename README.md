@@ -16,4 +16,4 @@ Each paper is a Markdown file with its version history kept in the repository. P
 
 ## Contact
 
-michael@ztunion.com · [ztunion.com](https://www.ztunion.com/)
+info@ztunion.com · [ztunion.com](https://www.ztunion.com/)

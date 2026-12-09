@@ -10,13 +10,13 @@ ZTUnion LLC maintains this paper and updates it as attack estimates change.
 
 This paper was written with AI assistance. Its figures are order-of-magnitude estimates and scenarios built on stated assumptions and published sources. They are not measurements. The quantum figures depend on hardware that does not yet exist.
 
-The figures reflect attacks known publicly as of December 2026. They do not cover undisclosed attacks, including findings AI companies reported to the U.S. government in December 2026 (Anthropic and OpenAI joint statement, December 5, 2026). The companies have not named the affected algorithms. Schneier (The Guardian, December 2026) writes that one may be an elliptic-curve attack; its target and severity are not public. If it lowers ECC costs, the ECC rows will change.
+The figures reflect attacks known publicly as of December 2026. They do not cover undisclosed attacks, including findings AI companies reported to the U.S. government in December 2026 (Anthropic and OpenAI joint statement, December 5, 2026). The companies have not named the affected algorithms. Schneier (The Guardian, December 2026) writes that one may be an elliptic-curve attack. After an NSA advisory, vendors began moving away from P-256: Chrome and Edge will stop trusting P-256 certificate-authority keys from March 15, 2027, Windows will remove P-256 root certificates on February 23, 2027, and Mozilla is preparing a similar move. No practical attack on P-256 has been disclosed. If one emerges, the ECC rows will change.
 
 Check the primary sources before using these figures in security, procurement, compliance or policy decisions. This is not legal, regulatory or investment advice.
 
 ## Summary
 
-This paper states the cost of breaking each algorithm in one unit: time of global electricity. That puts classical and quantum attacks on one scale, as one input to migration planning.
+The cost of breaking each algorithm can be estimated in one unit: time of global electricity. That puts classical and quantum attacks on one scale, as one input to migration planning.
 
 Classical attacks on AES-128 take about $2\times10^{7}$ years of global electricity; on P-256, about $3\times10^{8}$ years. A cryptographically relevant quantum computer cuts RSA-2048 to a few seconds of global electricity, over a run of under a week, and 256-bit elliptic curves to 3–10 milliseconds' worth, over a run of under half an hour. Bigger RSA and ECC keys barely help: under this paper's model, Shor's cost grows only with about the cube of key size. AES, ML-KEM and ML-DSA are not exposed to Shor's algorithm. Known quantum attacks lower their cost but leave it out of reach.
 

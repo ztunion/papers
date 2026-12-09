@@ -96,11 +96,11 @@ Cat n is NIST's post-quantum security category. Concrete attack costs on post-qu
 
 | Category | At least as hard as | Approximate classical cost |
 |---|---|---|
-| 1 | Key search on AES-128 | $2^{143}$ gates |
-| 2 | Collision search on SHA-256 / SHA3-256 | $2^{146}$ gates (SHA3-256 estimate) |
-| 3 | Key search on AES-192 | $2^{207}$ gates |
-| 4 | Collision search on SHA-384 / SHA3-384 | $2^{210}$ gates (SHA3-384 estimate) |
-| 5 | Key search on AES-256 | $2^{272}$ gates |
+|: 1 :| Key search on AES-128 | $2^{143}$ gates |
+|: 2 :| Collision search on SHA-256 / SHA3-256 | $2^{146}$ gates (SHA3-256 estimate) |
+|: 3 :| Key search on AES-192 | $2^{207}$ gates |
+|: 4 :| Collision search on SHA-384 / SHA3-384 | $2^{210}$ gates (SHA3-384 estimate) |
+|: 5 :| Key search on AES-256 | $2^{272}$ gates |
 
 ¶ML-DSA-44 drops to category 1 if an approved random bit generator with less than 192 bits of security is used (NIST IR 8547, Table 3).
 

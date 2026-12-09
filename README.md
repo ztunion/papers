@@ -11,7 +11,7 @@ Each paper is a Markdown file with its version history kept in the repository. P
   
 <br>
 
-- [The Energy Cost of Breaking AES, RSA, ECC, ML-KEM and ML-DSA](AI%20and%20Cryptography.md)  - How much energy does it take to break today's cryptography? This paper expresses every attack in one unit, time of global electricity, so classical and quantum attacks can be compared directly. Breaking AES-128 classically would take about 20 million years of the world's electricity. A quantum computer that meets published estimates could break RSA-2048 with a few seconds' worth and 256-bit elliptic curves with a few milliseconds'. Larger RSA and ECC keys barely help. AES, ML-KEM and ML-DSA remain out of reach. The figures are scenario estimates based on public research and stated assumptions, and we update them as estimates change.
+- [The Energy Cost of Breaking AES, RSA, ECC, ML-KEM and ML-DSA](Energy%20Cost%20of%20Breaking%20Cryptography.md)  - How much energy does it take to break today's cryptography? This paper expresses every attack in one unit, time of global electricity, so classical and quantum attacks can be compared directly. Breaking AES-128 classically would take about 20 million years of the world's electricity. A quantum computer that meets published estimates could break RSA-2048 with a few seconds' worth and 256-bit elliptic curves with a few milliseconds'. Larger RSA and ECC keys barely help. AES, ML-KEM and ML-DSA remain out of reach. The figures are scenario estimates based on public research and stated assumptions, and we update them as estimates change.
 ## Contact
 
 michael@ztunion.com · [ztunion.com](https://www.ztunion.com/)

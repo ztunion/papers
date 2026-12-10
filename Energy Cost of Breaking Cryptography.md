@@ -2,8 +2,6 @@
 
 December 8, 2026 · ZTUnion LLC
 
-ZTUnion LLC maintains this paper and updates it as attack estimates change.
-
 <br>
 
 ## Disclaimer

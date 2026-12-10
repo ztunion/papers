@@ -14,7 +14,7 @@ Check the primary sources before using these figures in security, procurement, c
 
 ## Summary
 
-Two things limit a classical attack: energy and memory. This paper estimates energy. Memory is covered under Limitations.
+Two physical resources limit an attack: energy and memory. This paper estimates energy. Memory is covered under Limitations.
 
 Where a usable energy model exists, the cost of breaking each algorithm is estimated in one unit: how long the whole world would take to use the same amount of electricity. That puts classical and quantum attacks on one scale, as one input to migration planning.
 

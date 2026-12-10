@@ -62,7 +62,7 @@ Quantum: published qubit counts and runtimes (Gidney 2025 for RSA-2048; Babbush 
 
 | Algorithm | Security strength (bits) | NIST status | Classical attack | Classical (world electricity time) | Quantum attack | Quantum attack estimate |
 |---|---|---|---|---|---|---|
-| AES-128 | 128 | Approved | Brute force ($2^{127}$) | $2\times10^{7}$ years | Grover | Impractical: about $2^{83}$–$2^{86}$ logical gates with no depth limit, up to about $2^{117}$ under NIST depth limits (Jaques et al. 2020; excludes error-correction overhead) |
+| AES-128 | 128 | Approved | Brute force ($2^{127}$) | $2\times10^{7}$ years | Grover | Impractical: about $2^{83}$–$2^{86} logical gates with no depth limit, up to about $2^{117}$ under NIST depth limits (Jaques et al. 2020; excludes error-correction overhead) |
 | AES-192 | 192 | Approved | Brute force | $3\times10^{26}$ years | Grover | Impractical |
 | AES-256 | 256 | Approved | Brute force | $6\times10^{45}$ years | Grover | Impractical |
 | RSA-1024 | 80 | Disallowed (below 112-bit strength); verifying existing signatures allowed as legacy use | GNFS | About 6 s (about 6 GWh) | Shor | About 0.2–0.5 s |

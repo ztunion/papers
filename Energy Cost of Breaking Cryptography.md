@@ -38,7 +38,7 @@ Key length is the size of the key in bits: AES-128 uses a 128-bit key, RSA-3072 
 - Lattice reduction (ML-KEM, ML-DSA): a lattice is every point you can reach by adding and subtracting whole-number multiples of a few basis vectors: a repeating, usually skewed grid in hundreds of dimensions. Breaking these schemes comes down to finding a very short vector in the lattice when you are given only long, skewed basis vectors. The main tool is sieving: start with a huge pool of lattice vectors, combine pairs that point in nearly the same direction to get shorter ones, keep the short ones, and repeat. The work grows exponentially with the lattice dimension.
 - Shor's algorithm (quantum; RSA, ECC): solves factoring and elliptic-curve discrete logarithms in polynomial time, rather than exponential or near-exponential time. A large enough quantum computer would break both RSA and ECC.
 - Grover's algorithm (quantum; AES): speeds up brute force to about the square root of the number of tries, $2^{k/2}$ instead of $2^{k}$, in theory. It gains little from parallel hardware, so under realistic time limits the real gain is much smaller.
-- Quantum sieving (ML-KEM, ML-DSA): the quantum version of lattice reduction. It uses quantum search to speed up the sieving step. For ML-KEM-512, that cuts the work by a factor of roughly 1,000 to 16,000 ($2^{10}$–$2^{14}$, assuming the hardest step works in about 400 dimensions), which is small next to the total. It also needs a large, fast quantum memory that may never be practical.
+- Quantum sieving (ML-KEM, ML-DSA): the quantum version of lattice reduction. It uses quantum search to speed up the sieving step. For ML-KEM-512, that cuts the work by a factor of roughly 1,000 to 16,000 ($2^{10}$ to $2^{14}$, assuming the hardest step works in about 400 dimensions), which is small next to the total. It also needs a large, fast quantum memory that may never be practical.
 
 ## Unit and method
 
@@ -62,7 +62,7 @@ Quantum: published qubit counts and runtimes (Gidney 2025 for RSA-2048; Babbush 
 
 | Algorithm | Security strength (bits) | NIST status | Classical attack | Classical (world electricity time) | Quantum attack | Quantum attack estimate |
 |---|---|---|---|---|---|---|
-| AES-128 | 128 | Approved | Brute force ($2^{127}$) | $2\times10^{7}$ years | Grover | Impractical: about $2^{83}$–$2^{86}$ logical gates with no depth limit, up to about $2^{117}$ under NIST depth limits (Jaques et al. 2020; excludes error-correction overhead) |
+| AES-128 | 128 | Approved | Brute force ($2^{127}$) | $2\times10^{7}$ years | Grover | Impractical: about $2^{83}$ to $2^{86}$ logical gates with no depth limit, up to about $2^{117}$ under NIST depth limits (Jaques et al. 2020; excludes error-correction overhead) |
 | AES-192 | 192 | Approved | Brute force | $3\times10^{26}$ years | Grover | Impractical |
 | AES-256 | 256 | Approved | Brute force | $6\times10^{45}$ years | Grover | Impractical |
 | RSA-1024 | 80 | Disallowed (below 112-bit strength); verifying existing signatures allowed as legacy use | GNFS | About 6 s (about 6 GWh) | Shor | About 0.2–0.5 s |
@@ -86,7 +86,7 @@ Strengths: NIST SP 800-57 Part 1 Rev. 5. Status: SP 800-131A Rev. 2, FIPS 203/20
 
 \*NIST does not list RSA-4096. It sits between RSA-3072 (128 bits) and RSA-7680 (192 bits); about 140 bits is the usual GNFS estimate.
 
-†Round-3 Kyber analysis (specification and NIST presentation): a central ML-KEM-512 estimate of $2^{151.5}$ gates and a range of $2^{135.5}$–$2^{165.5}$; ML-KEM-768 and ML-KEM-1024 cost about $2^{215}$ and $2^{287}$. MATZOV's 2022 dual attack lowers the ML-KEM-512 central estimate to $2^{137.5}$; Ducas and Pulles (2023) dispute its heuristics. These RAM-model gate counts are converted into energy equivalents using the AES-based assumption; they are not measured energy values.
+†Round-3 Kyber analysis (specification and NIST presentation): a central ML-KEM-512 estimate of $2^{151.5}$ gates and a range of $2^{135.5}$ to $2^{165.5}$; ML-KEM-768 and ML-KEM-1024 cost about $2^{215}$ and $2^{287}$. MATZOV's 2022 dual attack lowers the ML-KEM-512 central estimate to $2^{137.5}$; Ducas and Pulles (2023) dispute its heuristics. These RAM-model gate counts are converted into energy equivalents using the AES-based assumption; they are not measured energy values.
 
 §GNFS formula output. NIST rates RSA-3072 equal to AES-128. The formula drops lower-order terms and puts it about 40× higher.
 
@@ -116,7 +116,7 @@ Under these assumptions, classical attacks are limited by energy. At 80-bit secu
 
 Quantum attacks on RSA and ECC are limited by engineering. Gidney (2025) estimates factoring RSA-2048 in under a week on under a million noisy qubits: about 2–4 GWh. Babbush et al. (2026) estimate solving 256-bit ECDLP on secp256k1 with 1,200–1,450 logical qubits and 70–90 million Toffoli gates, in 18–23 minutes on under half a million physical qubits: about 3–10 MWh at the assumed draw, less than a classical attack on RSA-1024. Moving from RSA-2048 to RSA-4096, or from P-256 to P-521, raises the quantum cost about 8×. Classically, the same steps raise it $10^{12}$ to $10^{40}$. Larger keys are no quantum defense.
 
-AES, ML-KEM and ML-DSA are not exposed to Shor's algorithm. Grover's algorithm halves the effective AES key length in theory but parallelizes poorly; under NIST's depth limits, AES-128 key search costs about $2^{83}$–$2^{117}$ logical gates, depending on the limit. Quantum sieving lowers the lattice-attack cost exponent only from about 0.292 to 0.257–0.265. Anthropic's November 2026 quasi-polynomial quantum algorithm for some module-lattice problems gains as the ring degree n grows. ML-KEM and ML-DSA fix n = 256 and raise security through the module rank k. The Cryptography Incident Review Group estimates the algorithm would need more than $2^{1000}$ quantum operations against ML-KEM-512 and ML-DSA-44. Anthropic says the work lowers its long-term confidence in structured lattices compared with unstructured ones. That bears on algorithm agility, not on these figures. Yilei Chen's 2024 claim of a polynomial-time quantum LWE algorithm was withdrawn about a week later, after a bug was found. These statements describe current public results, not a guarantee against future advances.
+AES, ML-KEM and ML-DSA are not exposed to Shor's algorithm. Grover's algorithm halves the effective AES key length in theory but parallelizes poorly; under NIST's depth limits, AES-128 key search costs about $2^{83}$ to $2^{117}$ logical gates, depending on the limit. Quantum sieving lowers the lattice-attack cost exponent only from about 0.292 to 0.257–0.265. Anthropic's November 2026 quasi-polynomial quantum algorithm for some module-lattice problems gains as the ring degree n grows. ML-KEM and ML-DSA fix n = 256 and raise security through the module rank k. The Cryptography Incident Review Group estimates the algorithm would need more than $2^{1000}$ quantum operations against ML-KEM-512 and ML-DSA-44. Anthropic says the work lowers its long-term confidence in structured lattices compared with unstructured ones. That bears on algorithm agility, not on these figures. Yilei Chen's 2024 claim of a polynomial-time quantum LWE algorithm was withdrawn about a week later, after a bug was found. These statements describe current public results, not a guarantee against future advances.
 
 NIST IR 8547 (final) deprecates RSA and ECDSA signatures, EdDSA, and Diffie-Hellman, MQV and RSA key establishment at every approved strength (112 bits and above) after 2030 and disallows them under NIST standards and guidelines after 2035. High-value federal systems other than national security systems face earlier deadlines under Executive Order 14412 and OMB Memorandum M-26-15: 2030 for key establishment and 2031 for signatures. The November 2024 draft deprecated only the 112-bit sets after 2030.
 
@@ -161,7 +161,6 @@ The AES, ECC and quantum rows multiply well-established operation counts by assu
 - B. Schneier, AI's cryptography breakthroughs present a danger – and an opportunity, The Guardian (December 8, 2026): https://www.theguardian.com/commentisfree/2026/dec/08/ai-cryptography-digital-security
 - Ember, Global Electricity Review 2026 (global demand 31,779 TWh in 2025): https://ember-energy.org/latest-insights/global-electricity-review-2026/
 - U.S. Energy Information Administration, Electricity use in homes (about 10,500 kWh per household per year, 2020 RECS): https://www.eia.gov/energyexplained/use-of-energy/electricity-use-in-homes.php
-
 
 <br>
 

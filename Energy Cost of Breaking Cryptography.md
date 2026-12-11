@@ -126,7 +126,7 @@ The quantum energy figures depend on the assumed 10–25 MW draw. No such machin
 
 GNFS figures above 1024 bits extrapolate an asymptotic formula and may be off 10–100× either way. They count processor energy only; memory and the matrix step would add more.
 
-Memory is not in the energy model. Lattice sieving stores about $2^{0.2075d}$ vectors in lattice dimension d (Becker et al. 2016), about $2^{83}$ for ML-KEM-512 if the hardest step works in about 400 dimensions. The published gate counts treat access to that memory as free. Moving that much data may cost more energy than the arithmetic, so the ML-KEM rows understate the energy, other things equal. Pollard rho needs little memory: parallel versions store only distinguished points, points with an easy-to-spot property such as a set number of leading zeros, and detect a collision when two walks reach the same one. The ECC rows are the least affected. Quantum sieving needs a fast quantum random-access memory (QRAM) of similar size, which is one reason those entries read "Impractical."
+Memory is not in the energy model. Lattice sieving stores about $2^{0.2075d}$ vectors in lattice dimension d (Becker et al. 2016), about $2^{83}$ for ML-KEM-512 if the hardest step works in about 400 dimensions. The published gate counts treat access to that memory as free. Moving that much data may cost more energy than the arithmetic, so the ML-KEM rows understate the energy, other things equal. Pollard rho's memory is adjustable and small next to the work: parallel versions (van Oorschot and Wiener 1999) store only distinguished points, points with an easy-to-spot property such as a set number of leading zeros, and detect a collision when two walks reach the same one. Storing fewer points cuts memory at a small cost in time. The ECC rows are the least affected. Quantum sieving needs a fast quantum random-access memory (QRAM) of similar size, which is one reason those entries read "Impractical."
 
 The AES, ECC and quantum rows multiply well-established operation counts by assumed energies per operation. No public benchmark gives AES or ECC operations per joule on attack hardware, and no published power budget exists for a fault-tolerant quantum computer. Until one appears, those rows are illustrative scenario estimates, not measured energy values. RSA is the exception: its baseline is a reported computation (about 30 GPU-years), converted to energy at an assumed 700 W per GPU. A 10–100× change in any per-operation energy changes no conclusion at 112 bits or above.
 
@@ -142,6 +142,7 @@ The AES, ECC and quantum rows multiply well-established operation counts by assu
 - C. Gidney, How to factor 2048 bit RSA integers with less than a million noisy qubits (2025): https://arxiv.org/abs/2505.15917
 - R. Babbush et al., Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities: Resource Estimates and Mitigations, PRX Quantum 7, 031001 (2026): https://doi.org/10.1103/j3xf-bw18
 - T. Khattar, A. Zalcman, M. Ekerå, R. Babbush and C. Gidney, Quantum attacks on elliptic curve cryptography within the block times of most cryptocurrencies, arXiv:2612.13694 (December 8, 2026): https://arxiv.org/abs/2612.13694
+- P. C. van Oorschot and M. J. Wiener, Parallel Collision Search with Cryptanalytic Applications, J. Cryptology 12, 1–28 (1999): https://doi.org/10.1007/PL00003816
 - MATZOV, Report on the Security of LWE: Improved Dual Lattice Attack (2022): https://doi.org/10.5281/zenodo.6412487
 - R. Avanzi et al., CRYSTALS-Kyber Algorithm Specifications and Supporting Documentation, version 3.01 (January 31, 2021): https://www.pq-crystals.org/kyber/data/kyber-specification-round3-20210131.pdf
 - P. Schwabe, CRYSTALS-Kyber round 3 presentation, NIST Third PQC Standardization Conference (2021): https://csrc.nist.gov/CSRC/media/Presentations/crystals-kyber-round-3-presentation/images-media/session-7-crystals-kyber-schwabe.pdf
@@ -163,6 +164,8 @@ The AES, ECC and quantum rows multiply well-established operation counts by assu
 - B. Schneier, AI's cryptography breakthroughs present a danger – and an opportunity, The Guardian (December 8, 2026): https://www.theguardian.com/commentisfree/2026/dec/08/ai-cryptography-digital-security
 - Ember, Global Electricity Review 2026 (global demand 31,779 TWh in 2025): https://ember-energy.org/latest-insights/global-electricity-review-2026/
 - U.S. Energy Information Administration, Electricity use in homes (about 10,500 kWh per household per year, 2020 RECS): https://www.eia.gov/energyexplained/use-of-energy/electricity-use-in-homes.php
+
+<br>
 
 ## Revision history
 

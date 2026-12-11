@@ -75,7 +75,7 @@ Quantum: published qubit counts and runtimes (Gidney 2025 for RSA-2048; Babbush 
 | secp256k1 | 128 | Not among NIST's recommended curves; allowed for blockchain-related applications (SP 800-186) | Pollard rho | $2\times10^{8}$ years | Shor (under 500k qubits, 18–23 minutes total) | About 3–10 ms (3–10 MWh) |
 | P-384 | 192 | Approved; deprecated after 2030, disallowed after 2035 | Pollard rho | $5\times10^{27}$ years | Shor | About 10–35 ms |
 | P-521 | 256 | Approved; deprecated after 2030, disallowed after 2035 | Pollard rho | $2\times10^{48}$ years | Shor | About 25–85 ms |
-| ML-KEM-512 | 128 (Cat 1) | Approved (FIPS 203) | Lattice reduction (gate-count conversion) | $1\times10^{5}$ to $1\times10^{14}$ years (central $6\times10^{9}$)† | Quantum sieving (Shor does not apply) | Impractical (lower exponent than classical sieving; concrete cost depends on parameters) |
+| ML-KEM-512 | 128 (Cat 1) | Approved (FIPS 203) | Lattice reduction (gate-count conversion) | $1\times10^{5}$ to $1\times10^{14}$ years (central $6\times10^{9}$)† | Quantum sieving (Shor does not apply) | Impractical |
 | ML-KEM-768 | 192 (Cat 3) | Approved (FIPS 203) | Lattice reduction (gate-count conversion) | About $7\times10^{28}$ years† | Quantum sieving | Impractical |
 | ML-KEM-1024 | 256 (Cat 5) | Approved (FIPS 203) | Lattice reduction (gate-count conversion) | About $4\times10^{50}$ years† | Quantum sieving | Impractical |
 | ML-DSA-44 | 128 (Cat 2)¶ | Approved (FIPS 204) | NIST category floor | At least $1\times10^{8}$ years‡ | Quantum sieving | Impractical |

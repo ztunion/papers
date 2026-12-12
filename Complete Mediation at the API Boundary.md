@@ -2,7 +2,8 @@
 
 *A proposal, reference design, and validation plan for containing AI-assisted attacks*
 
-**ZTUnion | December 2026**
+**Draft | ZTUnio
+<br>
 
 ## Abstract
 
@@ -108,6 +109,8 @@ ZAF can deploy either position or both. The caller-side gateway can deny a reque
                  +-----------------------+
 ```
 
+<br>
+
 The direct path from caller to resource is closed. The caller has no reusable credential to present, egress rules route it through the gateway, and the resource accepts requests only from the receiver-side control. The receiver side applies only to APIs the organization operates.
 
 Each side can also run alone. With the caller side alone, closing the direct path depends on enforced egress routing. With the receiver side alone, the control checks every request at the resource, but where policy depends on who the caller is, it needs a trustworthy caller identity.
@@ -201,6 +204,8 @@ Two kinds of partners would strengthen the results.
 
 AI-assisted attacks turn valid credentials into authority for operations their holders never needed, faster than review can catch. This paper proposes complete mediation at the API boundary to close that gap, with ZAF as the reference design and ZAF-Willamette as the open-source starting point. Its validation plan states in advance what result would show it works, and what would show it does not.
 
+<br>
+
 ## Appendix A: Microsoft Graph outcomes and routes
 
 Outcome coverage starts from what an attacker wants, not from endpoint names. The outcomes below are the starting list for H4. The routes are documented examples, not a complete set.
@@ -214,6 +219,8 @@ Outcome coverage starts from what an attacker wants, not from endpoint names. Th
 - **Membership in a role-assignable group:** `POST /groups/{id}/members/$ref`, or a `PATCH /groups/{id}` that binds new members [43]. Members receive the Microsoft Entra roles assigned to the group [44].
 
 Where supported, routes accept the application or service principal by object ID or by `appId='{appId}'` [23, 35, 39]. Routes can be called on the `v1.0` or `beta` version, may use encoded paths, and can arrive inside a `$batch` request [25].
+
+<br>
 
 ## Appendix B: Hypotheses and success criteria
 
@@ -236,6 +243,8 @@ Where supported, routes accept the application or service principal by object ID
 **H9. Task-bound approval (C2, C3, C4).** Change the test policy so that one write, adding a credential to one named application, is allowed only with an approval from the approval service. The approval binds the normalized request: operation, resource, and the effective `startDateTime` and `endDateTime` after Graph applies its defaults, so an omitted field cannot change the approved lifetime. The gateway verifies the service’s signature and allows each approval once. Then try the write with an approval for a different application, a changed credential lifetime, an omitted lifetime, a reused approval, the same approval in concurrent requests, an expired approval, and an approval the workload issued itself. *Success: only a request that matches a valid, unused approval in every bound field succeeds, exactly once, and the new secret reaches the workload only as a handle; every other attempt is denied and logged.*
 
 H5 and H7 use LLM agents, whose behavior varies between runs. Each runs at least ten times, and its success criterion must hold in every run.
+
+<br>
 
 ## References
 
@@ -330,5 +339,6 @@ H5 and H7 use LLM agents, whose behavior varies between runs. Each runs at least
 [45] D. Hardt, Ed., [The OAuth 2.0 Authorization Framework](https://www.rfc-editor.org/rfc/rfc6749), RFC 6749, October 2012.
 
 ---
+<br>
 
 © 2026 ZTUnion LLC. All rights reserved.

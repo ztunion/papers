@@ -2,7 +2,8 @@
 
 *A proposal, reference design, and validation plan for containing AI-assisted attacks*
 
-**Draft | ZTUnio
+Draft | ZTUnio
+
 <br>
 
 ## Abstract

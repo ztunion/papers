@@ -2,7 +2,7 @@
 
 *Current research, applications, and the December 2026 disclosures*
 
-December 6, 2026 · ZTUnion LLC
+December 12, 2026 · ZTUnion LLC
 <br>
 <br>
 
@@ -386,3 +386,5 @@ ZTUnion (Zero Trust Union) is a security company in Portland, Oregon. It builds 
 © 2026 ZTUnion LLC. All rights reserved.
 <br>
 michael@ztunion.com
+
+

@@ -10,6 +10,8 @@ Draft | ZTUnion
 
 AI-assisted attack frameworks such as ARTEX chain known techniques at machine speed. After a foothold, they use stolen, valid credentials for operations outside the credential's normal use, such as adding application credentials and assigning privileged roles. Authentication confirms the credential, and IAM confirms its standing permissions cover the operation, but neither checks whether this operation on this resource should be allowed now. This paper proposes *complete mediation* for API calls: an enforcement point at the API boundary that checks every operation crossing it before it takes effect. On the caller side, it also keeps credentials and tokens away from the workload. The Zero Trust Access Fabric (ZAF) is the reference design. The proposal draws on decades of operating-system mandatory access control, predicts how mediation should respond to observed ARTEX operations and earlier incidents, and sets out a validation plan with success criteria stated in advance.
 
+<br>
+
 ## Introduction
 
 The FBI reports that some intrusions by ARTEX, an AI-assisted attack framework, reached privileged access in under three hours [1]. Frameworks like it automate reconnaissance, try many paths, reuse exposed credentials, and move from one stage to the next without waiting. For agentic attacks in general, not ARTEX specifically, CrowdStrike reports cases of initial access in under four minutes, and other cases where data exfiltration began within 12 minutes of initial access [2].

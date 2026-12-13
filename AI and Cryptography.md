@@ -2,7 +2,7 @@
 
 *Current research, applications, and the December 2026 disclosures*
 
-December 12, 2026 · ZTUnion LLC
+December 13, 2026 · ZTUnion
 <br>
 <br>
 
@@ -10,19 +10,21 @@ December 12, 2026 · ZTUnion LLC
 
 In light of recent disclosures, guidance, announcements, and speculations, this paper reviews how AI is changing cryptography and how cryptography protects AI, and closes with immediate steps for security teams.
 
-In late November, unverified rumors spread that an AI lab had broken RSA-2048. On December 2, U.S. agencies said frontier AI labs had disclosed weaknesses in some cryptography in current use. Three days later, Anthropic and OpenAI said their researchers had found them, without naming the algorithms. On December 6, the Ethereum Foundation said BN254, a curve used in zero-knowledge proofs, should be treated as insecure. Chrome, Edge, and Firefox now plan to distrust certificate-authority keys on P-256, a widely used elliptic curve, from March 15, 2027. Apple will block them the same day for every trust purpose, not only websites. Three AI labs have reportedly paused AI-powered cryptography research at the NSA's request, and Anthropic now bars customers from using Claude to develop new cryptographic attacks. Several companies have moved up their own post-quantum deadlines, but U.S. and UK government deadlines have not yet changed.
+On December 2, U.S. agencies said frontier AI labs had disclosed weaknesses in some cryptography in current use. Three days later, Anthropic and OpenAI said their researchers had found them, without naming the algorithms. On December 6, the Ethereum Foundation said BN254, a curve used in zero-knowledge proofs, should be treated as insecure. Chrome, Edge, and Firefox now plan to distrust certificate-authority keys on P-256, a widely used elliptic curve, from March 15, 2027. Apple will block them the same day for every trust purpose on Apple devices, not only websites. Three AI labs have reportedly paused AI-powered cryptography research at the NSA's request, and Anthropic now bars customers from using Claude to develop new cryptographic attacks. Several companies have moved up their own post-quantum deadlines, but U.S. and UK government deadlines have not yet changed.
 
 AI now helps find weaknesses in cryptographic algorithms and their implementations, check security proofs and code, and locate cryptography that has to be replaced. Cryptography in turn protects the hardware, software, network, and identity stack that AI shares with conventional systems. It secures boot chains; proves what hardware and software are running; signs applications, models, and data provenance; encrypts data at rest and in transit; and authenticates users, devices, and agents. If the underlying algorithms are weakened, so is the security of both.
 
-So far, no published AI result breaks a deployed standard (see the table below), but AI is helping find implementation flaws and side-channel leaks.
+So far, no published AI result breaks a deployed standard, and the labs' findings remain unpublished (see the table below). AI is also helping find implementation flaws and side-channel leaks.
 
 The main defenses are visibility, crypto agility, and resilience. Visibility means knowing where each algorithm and key is used, for example through a cryptographic bill of materials (CBOM). Agility means being able to replace algorithms as evidence changes. Resilience means the most valuable keys and credentials stay protected even if an algorithm fails.
 
 ## What happened
 
-These events, from November 29 to December 12, 2026, prompted this paper. The timeline will be updated as details of the disclosures are released.
+These events, from November 29 to December 13, 2026, prompted this paper. The timeline will be updated as details of the disclosures are released.
 
 Unofficial posts and press reports added rumors and conflicting readings. Several companies moved up their own post-quantum deadlines.\[16\]\[17\] U.S. and UK government post-quantum deadlines have not yet changed.\[6\]\[10\]
+
+* December 11: Google clarified that Chrome's change does not apply to locally trusted private PKIs.\[14\]
 
 * December 10:  
   * Mozilla said Firefox will stop trusting P-256 intermediate and root certificates from March 15, 2027, and aims to support Merkle Tree Certificates in early 2027.\[72\]
@@ -41,7 +43,7 @@ Unofficial posts and press reports added rumors and conflicting readings. Severa
 * December 4: Microsoft Edge announced plans to distrust certificate-authority keys on P-256 from March 15, 2027, and is working toward post-quantum Merkle Tree Certificates for early 2027.\[15\] Microsoft also said Windows will stop trusting P-256 root certificates from February 23, 2027.\[69\]
 
 * December 3:  
-  * NIST said it remains confident in its post-quantum standards and will publish a more aggressive deprecation timeline for quantum-vulnerable algorithms.\[12\]
+  * NIST said it remains confident in its post-quantum standards and will issue a revised, more aggressive deprecation timeline. Its existing schedule is IR 8547, published in October.\[12\]\[27\]
 
   * Mozilla, not told the details, said it understands the disclosures to be a substantial advance in classical cryptanalysis of at least one widely deployed public-key system. It said Firefox will prefer P-384 when hybrid key exchange is unavailable.\[13\]
 
@@ -75,8 +77,8 @@ The table summarizes recent AI-assisted results; Sections 1–3 give the details
 
 | Category | Result | What it affects | Practical status | Source |
 | ----- | ----- | ----- | ----- | ----- |
-| Undisclosed | Weaknesses found separately by Anthropic and OpenAI researchers; details withheld; attack class not stated; Mozilla, which was not briefed, understands it to be classical | Some cryptography in current use; algorithms not named. Some cryptographers read the NSA guidance as pointing to 256-bit elliptic curves such as P-256 | U.S. agencies: "do not present an immediate and widespread threat"; NSA: "a significant threat" alongside quantum computing. The labs say the weaknesses lie in the mathematics, are unrelated to the lattice papers, and do not affect NIST's post-quantum standards | \[9\]\[6\] \[16\]\[13\] \[7\] |
-| Classical cryptanalysis | HAWK key recovery | HAWK, a post-quantum signature candidate (withdrawn July 2026\) | Cuts the cost of full key recovery on HAWK-256, a reduced version smaller than the HAWK-512 and HAWK-1024 submitted to NIST, from about 2^64 to 2^38; Anthropic says this effectively halves HAWK's security level. Larger sizes remain out of practical reach | \[18\]\[19\] |
+| Undisclosed | Weaknesses found separately by Anthropic and OpenAI researchers; details withheld; attack class not stated; Mozilla, not briefed, reads the disclosures as classical cryptanalysis | Some cryptography in current use; algorithms not named. Some cryptographers read the NSA guidance as pointing to 256-bit elliptic curves such as P-256 | U.S. agencies: "do not present an immediate and widespread threat"; NSA: "a significant threat" alongside quantum computing. The labs say the weaknesses lie in the mathematics, are unrelated to the lattice papers, and do not affect NIST's post-quantum standards | \[9\]\[6\] \[16\]\[13\] \[7\] |
+| Classical cryptanalysis | HAWK key recovery | HAWK, a post-quantum signature candidate (withdrawn July 2026\) | Cuts the cost of full key recovery on HAWK-256, a challenge parameter set too weak for submission to NIST, from about 2^64 to 2^38 (Anthropic's summary); Anthropic says this effectively halves HAWK's key strength. Larger sizes remain out of practical reach | \[18\]\[78\]\[19\] |
 |  | Seven-round AES attack | AES-128 cut to seven of its ten rounds; real AES always runs all ten | Needs about 2^105 messages chosen by the attacker and encrypted with the same key; full AES unaffected | \[20\] |
 | Quantum cryptanalysis | Structured-lattice algorithm | Lattice problems behind ML-KEM, ML-DSA, and some other structured- lattice schemes, such as CKKS and FN-DSA, the Falcon-based signature standard NIST is still finalizing | Theoretical; impractical against the deployed standards even on a large quantum computer | \[21\]\[4\] \[22\]\[12\] |
 | Implementation attacks (flaws in code or leaks from hardware; the math is unaffected) | Single-trace power side channel | ML-KEM on an embedded device | Profiled lab experiment with a conventional deep-learning model; recovers one ML-KEM encapsulation secret, no long-term key recovery | \[23\] |
@@ -86,27 +88,29 @@ The table summarizes recent AI-assisted results; Sections 1–3 give the details
 
 ### 1\. Cryptanalysis
 
-AI can read the literature, propose approaches, write attack code, and test whether an attack works. In 2026 Anthropic reported two such results.\[18\] The first cut the cost of full key recovery on HAWK-256, a reduced version of a NIST post-quantum signature candidate, from about 2^64 operations to 2^38. Anthropic says this effectively halves HAWK's security level, so keys would need to roughly double; HAWK's larger sizes remain out of practical reach. The HAWK team withdrew HAWK from NIST's process on July 29, 2026, judging larger keys uncompetitive.\[19\] The second attacks a cut-down AES-128 with seven of its ten rounds, the repeated scrambling steps. Cryptanalysts break cut-down versions to measure a cipher's safety margin. This one would need about 2^105 messages chosen by the attacker, far more than any real system encrypts, and full AES is unaffected.\[20\]
+AI can read the literature, propose approaches, write attack code, and test whether an attack works. In 2026 Anthropic reported two such results.\[18\] By Anthropic's summary, the first cut the cost of full key recovery on HAWK-256 from about 2^64 to 2^38, a 26-bit reduction. HAWK-256 is a challenge parameter set, too weak for submission to NIST; HAWK-512 and HAWK-1024 were the sets submitted. Anthropic's technical paper measures something different: the cost per SVP-oracle call, under two cost models. An SVP oracle is a routine that solves the shortest vector problem, a core lattice problem, so these numbers do not compare directly with the blog's.\[78\] Anthropic says this effectively halves HAWK's key strength, so keys would need to double for the same security; HAWK's larger sizes remain out of practical reach. The HAWK team withdrew HAWK from NIST's process on July 29, 2026, judging larger keys uncompetitive.\[19\] The second attacks a cut-down AES-128 with seven of its ten rounds, the repeated scrambling steps. Cryptanalysts break cut-down versions to measure a cipher's safety margin. This one would need about 2^105 messages chosen by the attacker, far more than any real system encrypts, and full AES is unaffected.\[20\]
 
-Anthropic also reported a theoretical quantum algorithm for certain structured-lattice problems.\[4\] These problems underpin ML-KEM and ML-DSA, NIST's post-quantum standards for key establishment and digital signatures. Structured-lattice schemes build keys from polynomials: arrays of numbers that follow a wrap-around rule, forming what mathematicians call a ring. The length of each array is the ring degree, and the algorithm's advantage grows with it. ML-KEM and ML-DSA keep the degree at 256 and add more polynomials for security. The Cryptography Incident Review Group, an informal panel of 21 cryptographers, concluded that the attack stays far out of reach against both standards.\[24\]\[21\] NIST and the NCSC agreed.\[12\]\[5\] FN-DSA, the Falcon-based signature standard NIST is still finalizing, uses the same ring family at degree 512 or 1024.\[25\] Trail of Bits says its strength should be reassessed, though it recommends no immediate action.\[22\]
+Anthropic also reported a theoretical quantum algorithm for certain structured-lattice problems.\[4\] These problems underpin ML-KEM and ML-DSA, NIST's post-quantum standards for key establishment and digital signatures. Structured-lattice schemes build keys from polynomials: arrays of numbers that follow a wrap-around rule, forming what mathematicians call a ring. The length of each array is the ring degree, and the algorithm's asymptotic advantage applies as that degree grows. ML-KEM and ML-DSA keep the degree at 256 and raise security by varying other parameters, including the number of polynomials (the module rank). The Cryptography Incident Review Group, an informal panel of 21 cryptographers, concluded that the attack stays far out of reach against both standards.\[24\]\[21\] NIST said it remains confident in its standards, and the NCSC said the research does not threaten ML-KEM and ML-DSA as deployed.\[12\]\[5\] FN-DSA, the Falcon-based signature standard NIST is still finalizing, uses the same ring family at degree 512 or 1024.\[27\]\[25\] Trail of Bits says its strength should be reassessed, though it recommends no immediate action.\[22\]
 
 Every AI result still needs people to check the mathematics, reproduce the work, and test it against real parameters and threat models.
 
 ### 2\. The undisclosed advances
 
-The weaknesses AI found in cryptography in current use have not been disclosed, and outside reviewers cannot yet check them (see What happened). Anthropic and OpenAI say the weaknesses lie in the underlying mathematics, have always existed, and are unrelated to Anthropic's lattice papers. The companies have restricted access to the findings and are not publishing their methods.\[16\] The NSA named P-384 or stronger as the classical fallback for national security systems.\[6\]
+The weaknesses AI found in cryptography in current use have not been disclosed, and outside reviewers cannot yet check them (see What happened). Anthropic and OpenAI say the weaknesses lie in the underlying mathematics, have always existed, and are unrelated to Anthropic's lattice papers. The companies have restricted access to the findings and are not publishing their methods.\[16\] For roots of trust in national security systems, the NSA's advisory names RSA-3072 or P-384 as the base size while post-quantum capability is built.\[6\]
 
 No agency or lab has named the affected algorithms or said whether P-256 is among them. Mozilla, which was not briefed, understands the disclosures to concern classical cryptanalysis. It assumes such a capability may be within reach of well-resourced actors and would be an "immediate but narrow threat."\[13\] Read together, the statements suggest a classical attack on today's quantum-vulnerable public-key algorithms, though none says so directly. Some cryptographers, including Filippo Valsorda, read the NSA advisory as pointing to 256-bit elliptic curves: P-256, X25519, and Ed25519.\[7\] Others note that national security systems already had to use P-384, so the advisory may simply restate policy.\[8\] P-256 offers about 128 bits of security and P-384 about 192.\[26\] If an attack is specific to 256-bit curves, P-384 buys margin. It is only an interim step: P-384 is also quantum-vulnerable, and NIST deprecates it after 2030 and disallows it after 2035.\[27\] The Ethereum Foundation now treats BN254, a 254-bit pairing-friendly curve, as insecure against classical attackers, but has not described the attack or linked it to the labs' findings.\[68\]
 
-If that reading is right, the exposure reaches beyond web servers. Some certificate authority (CA) keys use P-256, as does every Certificate Transparency log in Chrome's list as of December 2026, though a forged log signature alone cannot forge a certificate.\[28\] Some heavily used intermediates, such as Google Trust Services' WE1, still use P-256.\[29\] AI systems depend on the curve too: Intel's TEE attestation signs with P-256, while AMD's uses P-384.\[30\]\[31\] C2PA provenance records can be signed with ES256, the standard elliptic-curve signature algorithm (ECDSA) on P-256. The reference signing tool uses it by default.\[32\] Agent credentials can use it too (Section 11).\[33\]
+If that reading is right, the exposure reaches beyond web servers. Some certificate authority (CA) keys use P-256. So does every Certificate Transparency log in Chrome's list in an October 2026 snapshot, though a forged log signature alone cannot forge a certificate.\[28\] Some intermediates, such as Google Trust Services' WE1, still use P-256.\[29\] AI systems depend on the curve too: Intel's TEE attestation signs with P-256, while AMD's uses P-384.\[30\]\[31\] C2PA provenance records can be signed with ES256, the standard elliptic-curve signature algorithm (ECDSA) on P-256. The reference signing tool uses it by default.\[32\] Agent credentials can use it too (Section 11).\[33\]
 
-Browser and platform vendors are acting without confirmation of the targets.\[34\] For certificates, Chrome recommends P-384, RSA-3072, or stronger, and for key exchange the hybrid X25519MLKEM768.\[14\] CA keys matter most: they sign every certificate beneath them, and a forged CA signature would let an attacker impersonate sites in real time. Chrome, Edge, and Firefox will distrust P-256 CA keys in the Web PKI, the certificate system browsers use to verify websites, from March 15, 2027.\[14\]\[15\]\[72\] Apple will block them for every trust purpose.\[73\] Public certificates have no post-quantum option yet; Edge and Firefox are working toward Merkle Tree Certificates, a post-quantum option, for early 2027.\[15\]\[72\]
+Browser and platform vendors are acting without confirmation of the targets.\[34\] For certificates, Chrome recommends P-384, RSA-3072, or stronger, and for key exchange the hybrid X25519MLKEM768.\[14\] CA keys matter most: a forged CA signature can produce a certificate that browsers trust, letting an attacker impersonate sites in real time. Chrome, Edge, and Firefox will distrust P-256 CA keys in the Web PKI, the certificate system browsers use to verify websites, from March 15, 2027.\[14\]\[15\]\[72\] Chrome's change covers only chains to roots in its own root store; private PKIs are not blocked.\[14\] Apple will block P-256 CA certificates in its root program for every trust purpose on its devices.\[73\] Public certificates have no post-quantum option yet; Chrome, Edge, and Firefox are working toward Merkle Tree Certificates, a post-quantum option, for early 2027.\[14\]\[15\]\[72\]
 
 ### 3\. Implementation flaws and side channels
 
 Sound mathematics can still fail in code or hardware. The models that search for mathematical weaknesses also find bugs in cryptographic libraries; Anthropic reported that the flaws Claude found came from incorrect implementation, not from the algorithms.\[18\] Defenders who run these tools first benefit.
 
 Hardware also leaks secrets through power draw, electromagnetic emissions, and timing, and machine learning is good at reading those signals. A 2026 study trained a conventional deep-learning model on a device the attacker controlled. It then recovered one encapsulation's ML-KEM shared secret from a single power trace of an embedded device. In a hybrid protocol, that secret alone does not reveal the session key, which also depends on the classical part. The study did not recover long-term keys and does not affect ML-KEM's mathematics.\[23\] Masking and shuffling are the standard countermeasures; constant-time code alone is not enough.
+
+Keys have a lifecycle of their own: generation, storage, use, rotation, revocation, and destruction. AI is shortening the time defenders have once a key may be exposed. Microsoft patched NemesIIS, an ASP.NET flaw found with OpenAI's models, on December 8, 2026; mass exploitation began the next day.\[77\]\[74\] Some attackers used suspected AI agents to search servers for ASP.NET machine keys, which protect page state and login cookies.\[74\] Some also read those keys from the running server's memory.\[76\] Stolen machine keys can let attackers regain code execution on servers that have since been patched.\[75\] Stolen cloud secrets were replayed as little as 15 minutes after the initial break-in.\[75\] No algorithm was broken; the damage outlasts the fix because stolen keys stay valid until replaced.
 
 ## AI as builder and verifier
 
@@ -146,11 +150,11 @@ These guarantees hold only under each protocol's assumptions, such as limits on 
 
 FHE now supports some encrypted inference, but speed, memory, and model compatibility still limit it. NIST names two AI uses for FHE: building models without exposing the training data, and letting users query a model without revealing their questions or its answers.\[42\]
 
-A privacy tool is only as safe as the cryptography under it. Some tools, such as ECDH-based PSI, use elliptic-curve key exchange. If the December disclosures affect those curves, these tools are affected too (Section 2). FHE rests instead on Ring-LWE, a lattice problem that uses the same kind of rings Anthropic's algorithm targets.\[22\]\[43\] Anthropic's result is asymptotic, meaning it helps only at very large ring sizes. FHE uses larger rings than ML-KEM, but today's deployments are not shown to be vulnerable.\[43\] FHE built on plain, unstructured LWE, such as GSW, falls outside the attack.\[44\]
+A privacy tool is only as safe as the cryptography under it. Some tools, such as ECDH-based PSI, use elliptic-curve key exchange. If the December disclosures affect those curves, these tools are affected too (Section 2). FHE rests instead on Ring-LWE, a lattice problem that uses the same kind of rings Anthropic's algorithm targets.\[22\]\[43\] Anthropic's result is asymptotic, meaning it helps only at very large ring sizes. FHE uses larger rings than ML-KEM, but today's deployments are not shown to be vulnerable.\[43\] FHE built on plain, unstructured LWE, such as GSW, falls outside the attack's stated scope.\[44\]
 
 ### 8\. Confidential computing
 
-Confidential computing is a privacy approach now used by major providers for large-model inference. A trusted execution environment (TEE) runs the workload in hardware-isolated memory. CPU TEEs encrypt that memory; NVIDIA's H100 GPUs rely on access control instead, and transfers between CPU and GPU are encrypted.\[45\]\[46\] Before sending data, the client checks a signed report from the chip, called an attestation, showing what hardware and software are running. Apple's Private Cloud Compute on Google Cloud works this way.\[47\] Model owners can also release weight keys only to workloads that pass attestation.\[48\]
+Confidential computing is a privacy approach now used by major providers for large-model inference. A trusted execution environment (TEE) runs the workload in hardware-isolated memory. CPU TEEs encrypt that memory; NVIDIA's H100 GPUs protect their own memory with access control rather than encryption, and transfers between CPU and GPU are encrypted.\[45\]\[46\] Before sending data, the client checks a signed report from the chip, called an attestation, showing what hardware and software are running. Apple's Private Cloud Compute on Google Cloud works this way.\[47\] Model owners can also release weight keys only to workloads that pass attestation.\[48\]
 
 The goal is to protect code and data while the workload runs, against a compromised host and the cloud operator's own administrators.\[49\] Much must still be trusted. That includes the chip vendor and its supply chain, whoever supplies the runtime platform, whoever assembles the workload, the attestation system, and the service that releases secrets. Insiders and supply-chain compromises at those parties are not covered. Those parties can include the cloud provider itself.\[50\]
 
@@ -196,9 +200,11 @@ Attackers have the same tools. NIST warns they could use them to find unknown we
 
 Crypto agility is the ability to replace cryptographic algorithms in protocols, software, hardware, and firmware without disrupting operations.\[58\] If AI finds weaknesses faster, the time between a published attack and a needed replacement shrinks, so agility becomes a requirement rather than good practice.\[5\] Bruce Schneier argues that the defense is the same against quantum computers, AI, and very smart humans: crypto agility.\[59\]
 
-Agility is decided mostly at design time, in code and in technology choices. Start with an inventory (Section 6). In code, call cryptography through interfaces rather than naming algorithms in the logic, and set algorithms and key sizes in configuration. Old and new algorithms should be able to run side by side during a transition. Data formats and protocols should carry algorithm identifiers, and buffers and storage should allow for much larger post-quantum keys and signatures.\[58\] Automate key and certificate rotation; it is the path new algorithms take into production.
+Agility is decided mostly at design time, in code and in technology choices. Start with an inventory (Section 6). In code, call cryptography through interfaces rather than naming algorithms in the logic, and set algorithms and key sizes in configuration. Old and new algorithms should be able to run side by side during a transition. Data formats and protocols should carry algorithm identifiers, and buffers and storage should allow for much larger post-quantum keys and signatures.\[58\] Automate key and certificate rotation; it is the path new algorithms take into production. It is also the main response to exposure. With AI shortening the time from a published vulnerability to a working exploit, assume exposure and rotate promptly.\[74\]
 
 In technology selection, prefer protocols that negotiate algorithms, libraries and hardware security modules that can add new algorithms, and devices that can be updated in the field. Hybrids such as X25519MLKEM768 help: they stay secure if either algorithm holds. Negotiation must still block attackers from forcing a weaker algorithm. Hardware roots of trust are the hardest choice to undo. Intel's attestation root, which today anchors both SGX and TDX quotes, uses a 256-bit elliptic-curve key and is valid until 2049.\[60\]\[30\]
+
+Key governance covers each stage of the key lifecycle (Section 3): where keys are generated and held, who and what can read them, how fast they can be rotated or revoked, and who owns that decision. Keys in configuration files or application memory are exposed whenever the host is. Non-exportable keys held in hardware cannot be copied out, but an attacker on the host can still use them. An inventory should record each key's location, owner, and rotation path, not only its algorithm (Section 6).
 
 ### 14\. Information-theoretic security
 
@@ -218,7 +224,7 @@ Second, key exchange. Use hybrid key exchange such as X25519MLKEM768, and keep m
 
 Third, agility and resilience. Design systems so you can replace algorithms as deadlines move (Section 13). For resilience, one option is to hold the most valuable symmetric keys and credentials as threshold shares, so they stay confidential at rest even if public-key algorithms fall (Section 14).
 
-Fourth, implementations. Run AI-assisted bug finding on cryptographic libraries as routine work, and protect embedded implementations against side-channel leakage.
+Fourth, implementations. Run AI-assisted bug finding on cryptographic libraries as routine work, and protect embedded implementations against side-channel leakage. Patching is not enough: when a flaw may have exposed keys or credentials, patch first, then rotate or revoke them; a key rotated on a vulnerable server can leak again.\[75\]
 
 Fifth, AI systems. For sensitive workloads, use confidential computing, privacy-enhancing cryptography such as FHE or MPC, or both, depending on trust boundaries and performance needs. Check which curves the whole attestation chain signs with, including the CPU quote behind a GPU. State the assumptions and scope of any formal proof or inference proof. Do not rely on provenance signatures alone to decide whether content is AI-generated.
 
@@ -228,7 +234,7 @@ Sixth, agents. Give each agent a verifiable identity, but keep real credentials 
 
 AI is speeding up the cryptographic lifecycle — attack, review, and redesign — and now finds weaknesses in cryptographic mathematics as well as in implementations. Anthropic and OpenAI researchers have separately found weaknesses in cryptography in current use, but the details are undisclosed. The companies say NIST's post-quantum standards are unaffected. AI and conventional systems share a stack that rests on cryptographic controls. If widely used public-key algorithms are among the targets, attestation, content provenance, and identities that rely on them are exposed. Expect more such findings and shorter deadlines. Chrome, Edge, Firefox, and Apple have already set a deadline for P-256 CA keys, and NIST plans a more aggressive timeline for retiring quantum-vulnerable algorithms.
 
-Preparation does not depend on knowing the targets: it rests on visibility, agility, and resilience. Visibility means knowing where each algorithm and key is used. Agility means being able to replace algorithms as evidence changes. Resilience means the most valuable keys and credentials stay protected even if an algorithm fails, for example by holding them as threshold shares. Also test implementations and keep credentials out of agents' hands.
+Preparation does not depend on knowing the targets: it rests on visibility, agility, and resilience. Visibility means knowing where each algorithm and key is used. Agility means being able to replace algorithms as evidence changes. Resilience means the most valuable keys and credentials stay protected even if an algorithm fails, for example by holding them as threshold shares. Also test implementations, rotate exposed keys promptly, and keep credentials out of agents' hands.
 
 ## About ZTUnion
 
@@ -246,7 +252,7 @@ ZTUnion (Zero Trust Union) is a security company in Portland, Oregon. It builds 
 
 5. UK National Cyber Security Centre, NCSC statement on recent post-quantum cryptography research, Dec. 1, 2026\.
 
-6. NSA, NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems, Dec. 2, 2026\.
+6. NSA, NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems, and Cybersecurity Advisory PP-26-4956, Immediate Actions to Push Toward Post-Quantum, Dec. 2, 2026\.
 
 7. Filippo Valsorda, What to Make of the NSA Advisory, words.filippo.io, Dec. 2, 2026\.
 
@@ -290,7 +296,7 @@ ZTUnion (Zero Trust Union) is a security company in Portland, Oregon. It builds 
 
 27. NIST, IR 8547, Transition to Post-Quantum Cryptography Standards, final, Oct. 2026\.
 
-28. ctlogs.dev, Post-quantum TLS: nine in ten new certificates use P-256 or RSA-2048, Dec. 2026\.
+28. ECDSA.com, Certificate Transparency logs in Chrome's log list (from Chrome's CT log list v3, retrieved Oct. 20, 2026)\.
 
 29. phishunt.io, certificate profile for Google Trust Services WE1 (ECDSA P-256 intermediate chaining to GTS Root R4), accessed Dec. 2026\.
 
@@ -382,9 +388,16 @@ ZTUnion (Zero Trust Union) is a security company in Portland, Oregon. It builds 
 
 73. Apple, Apple Root Program Policy, version 2.1, Section 1.7.1, Dec. 10, 2026\.
 
+74. Swati Khandelwal, NemesIIS Hackers Use ARTEX AI to Hunt for ASP.NET Keys That Could Preserve Post-Patch Access, The Hacker News, Dec. 12, 2026\.
+
+75. Wiz, NemesIIS – Critical ASP.NET Remote Code Execution Vulnerability (CVE-2026-142748): Everything you need to know, Dec. 9, 2026 (updated Dec. 11)\.
+
+76. Huntress, Exploitation of NemesIIS (CVE-2026-142748) Targets IIS Servers Running ASP.NET, Dec. 9, 2026 (updated Dec. 12)\.
+
+77. OpenAI, Scaling a coordinated response to critical vulnerabilities, Dec. 8, 2026\.
+
+78. Anthropic, HAWK-n Key Recovery Reduces to SVP in Dimension n/2 + 1, technical paper accompanying Discovering Cryptographic Weaknesses with Claude, 2026\.
+
 ##
 © 2026 ZTUnion LLC. All rights reserved.
-<br>
-michael@ztunion.com
-
-
+Contact: info@ztunion.com

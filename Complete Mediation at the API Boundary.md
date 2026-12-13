@@ -24,6 +24,8 @@ The paper makes the case for that gap and grounds the principle in operating-sys
 
 ZAF has not yet been tested against ARTEX. Its open-source reference implementation, ZAF-Willamette, covers part of the design; the validation plan covers the rest.
 
+<br>
+
 ## The threat: automation turns access into action
 
 ARTEX is an agentic penetration-testing framework that attackers use to automate intrusion from reconnaissance through data exfiltration [1, 5]. Microsoft, and Google Threat Intelligence Group with Mandiant, report that it uses existing techniques, such as web-application testing, credential attacks, and cloud identity abuse. The change is speed and scale: it chains them quickly and tries alternate paths [6, 7]. The FBI describes a supply-chain incident that led to attempted sign-ins to more than 2,250 downstream tenants [1]. CrowdStrike tracked one campaign, by VAPOR PANDA, that targeted about 290 organizations in nearly 60 countries and territories [8]. Both figures count attempts and targets. Neither measures confirmed compromises, and the VAPOR PANDA campaign was noisy and likely directed by a single operator.

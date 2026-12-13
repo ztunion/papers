@@ -2,7 +2,7 @@
 
 *A proposal, reference design, and validation plan for containing AI-assisted attacks*
 
-December 12, 2026 · ZTUnion LLC
+December 13, 2026 · ZTUnion LLC
 
 <br>
 
@@ -38,14 +38,16 @@ Conventional controls are necessary, but as commonly deployed, they do not enfor
 
 - **Authentication** of a bearer token validates the token and the principal it names. It does not prove that the current presenter is the rightful holder, or that the holder should perform every operation the token allows.
 - **IAM and role-based access control** can authorize each request, but permissions are often broader than the task.
-- **Secrets managers** protect secrets at rest. Once a secret is copied into code, logs, an agent’s environment, or a process’s memory, the vault no longer controls it. Attackers know where to look, whether the secret sits in a file, an environment variable, or process memory [8, 17]. Wiz ran honeypots with LiteLLM, an open-source gateway that routes requests to AI model providers, and saw attackers read its master key directly from the running process [17].
+- **Secrets managers** protect secrets at rest. Once a secret is copied into code, logs, an agent’s environment, or a process’s memory, the vault no longer mediates its use. Whether revoking it stops the copy depends on the credential type and the service that accepts it. Attackers know where to look, whether the secret sits in a file, an environment variable, or process memory [8, 17]. Wiz ran honeypots with LiteLLM, an open-source gateway that routes requests to AI model providers, and saw attackers read its master key directly from the running process [17].
 - **WAFs** block known exploit patterns. After a foothold, the attacker’s calls use valid credentials and often look like normal traffic, so there may be nothing to block.
 - **API gateways** sit in front of an API as policy enforcement points for authentication, authorization, rate limiting, and TLS termination [18]. A gateway configured for authentication, routing, or scopes checks the credential a caller presents, so a stolen credential used from an allowed network looks like the real caller, and may not check whether a valid call fits the current task. A gateway with detailed custom authorization could.
 - **EDR, SIEM, and identity monitoring** detect and sometimes block. They usually do not decide whether a specific operation is allowed at the resource, and an automated attack can outpace them.
 - **Human approvals** often cover a login, session, or role. The agent may later send a different operation.
-- **Revocation** is coarse and often slow. Where callers share a credential, stopping one of them means rotating it for all. Rotation is costly, because every system that uses the credential must be updated, and any missed copy keeps working. Access tokens already issued often stay valid until they expire.
+- **Revocation** is coarse and often slow. Patching closes the entry point but not the access already gained, so it should be followed by a check for persistence and the rotation of potentially exposed secrets. Where callers share a credential, stopping one of them means rotating it for all. Rotation is expensive and taxing, because every system that uses the credential must be updated, and any missed copy keeps working. The cost is higher for an organization that has not mapped where each secret is used. Access tokens already issued often stay valid until they expire. AI-assisted attacks widen this gap. They can harvest many secrets in one intrusion and act within hours, while rotation can take days, and it does not remove credentials the attacker added.
 
-Four existing approaches also narrow authority. API-boundary mediation is meant to work with them. The main difference is where the credential lives. With caller-side custody, the workload never holds it.
+Complete mediation reduces this work for access credentials. With a caller-side gateway (Section 5), the credential stays at the gateway, so rotation happens in one place, and the gateway records where each one is used. A stolen handle, the reference the workload holds instead of the credential, fails from outside where caller validation can tell the attacker from the workload, and revoking it takes effect within a published bound. The writes attackers use for persistence, such as adding application credentials or assigning roles, are denied by operation policy.
+
+Four existing approaches narrow authority in other ways. API-boundary mediation is meant to work with them. The main difference is where the credential lives. With caller-side custody, the workload never holds it.
 
 - **Policy engines** such as Open Policy Agent (OPA) are only as strong as the point where they are enforced. At a point the caller can route around, such as an optional proxy, they can be bypassed, because the caller still holds a reusable credential. In front of the resource, with every path forced through them, they cannot be bypassed.
 - **Just-in-time role activation**, such as Entra Privileged Identity Management, controls when an identity holds a role. It does not check what the identity does while the role is active.
@@ -58,7 +60,7 @@ Four existing approaches also narrow authority. API-boundary mediation is meant 
 
 The missing check has a long precedent. Operating systems approach complete mediation through a reference monitor, which checks every access against policy before it takes effect. Anderson’s 1972 study for the U.S. Air Force defined it with three requirements. It must always be invoked, be tamperproof, and be small enough to analyze and test [21]. Mandatory access control (MAC) systems such as SELinux build on it.
 
-In enforcing mode, SELinux uses kernel hooks to check each security-relevant operation against policy before it runs. A process cannot change or bypass the policy unless it is allowed to administer it. Decisions are cached, and revoking a permission flushes the cache, so the change applies at the next check [22, 23, 24].
+In enforcing mode, SELinux uses kernel hooks to check each security-relevant operation against policy before it runs. A process cannot change or bypass the policy unless it is allowed to administer it. Decisions are cached, and revoking a permission flushes the cache, so the change applies the next time that permission is checked. Access already established, such as memory already mapped, can need separate handling [22, 23, 24].
 
 ### 4.2 Evidence from operating systems
 
@@ -79,7 +81,7 @@ At the API boundary, Anderson’s three properties still apply but must be met i
 - **Always invoked.** In an operating system, the hardware makes the kernel the only path to protected operations. An API has no kernel. Any network path with a valid credential can reach it, so the enforcement point must make itself the only path.
 - **Tamperproof.** An API-boundary enforcement point must be isolated from the caller it checks. Section 5 states what that requires.
 - **Verifiable.** Anderson required a reference monitor small enough to analyze and test. For an API enforcement point, the decision logic stays separate from the services it protects, and the policy allows only what is listed. For one workload’s API calls, that policy can be short enough to review in full. Sending requests tests individual rules, not coverage, so Section 8 tests both.
-- **Revocation.** In SELinux, a revocation changes one policy in one kernel and applies at the next check. API enforcement points run on many hosts, so a revocation takes time to reach each one, and a point cut off from the network may keep enforcing old policy. The design must bound that delay and fail closed when a point cannot confirm current policy.
+- **Revocation.** In SELinux, a revocation changes one policy in one kernel and applies the next time that permission is checked. API enforcement points run on many hosts, so a revocation takes time to reach each one, and a point cut off from the network may keep enforcing old policy. The design must bound that delay and fail closed when a point cannot confirm current policy.
 
 ## 5. Requirements for API-boundary mediation
 
@@ -159,7 +161,7 @@ If these predictions hold, the attacker ends with a foothold, directory data, an
 
 ### 7.2 Against reported incidents
 
-An attacker gets valid access and uses it for something it was not meant to do. ARTEX automates this, but did not invent it. The incidents below show the same pattern, newest first. Four involve AI. At Together AI, the company’s own coding agent leaked the credential. Barracuda and Hugging Face were hit by agentic attack tools. Meta’s AI-assisted recovery flow acted as a confused deputy. Every “fails caller validation” entry assumes caller validation strong enough to tell the attacker from the workload. The last column says how ZAF would apply. It does not claim what would have happened.
+An attacker gets valid access and uses it for something it was not meant to do. ARTEX automates this, but did not invent it. The incidents below show the same pattern, newest first. Four involve AI. At Together AI, the company’s own coding agent leaked the credential. Barracuda and Hugging Face were hit by agentic attack tools. Meta’s AI-assisted recovery flow acted as a confused deputy. The last column says how ZAF would apply. It does not claim what would have happened. Every “fails caller validation” entry assumes caller validation strong enough to tell the attacker from the workload, which Willamette’s current signals do not yet guarantee.
 
 | Incident | What the attacker did | How ZAF would apply |
 |---|---|---|
@@ -187,7 +189,7 @@ Thresholds and bounds named below are published in a test protocol before testin
 
 - **H1. Operation denial (C3, C10):** the credential and role routes are denied, and allowed reads succeed.
 - **H2. Token custody (C1):** no access token reaches the workload.
-- **H3. Path coverage (C1, C2, C9):** the direct path is closed, outside use of a handle is denied and flagged, relayed calls are held to operation policy, and decisions match Graph’s activity log. Outside use includes imitation of the workload’s network and TLS fingerprint, and any imitation that succeeds counts as an H3 failure. The protocol names the binding mechanism under test and its threat assumptions.
+- **H3. Path coverage (C1, C2, C9):** the direct path is closed, outside use of a handle is denied and flagged, relayed calls are held to operation policy, and decisions match Graph’s activity log. A workload with root on its host cannot change the gateway, its policy, or its logs. Outside use includes imitation of the workload’s network and TLS fingerprint, and any imitation that succeeds counts as an H3 failure. The protocol names the binding mechanism under test and its threat assumptions.
 - **H4. Outcome coverage (C1):** within a stated scope (API version and snapshot date), candidate routes are drawn from the API’s published metadata and reference documentation for that version. Routes to each target outcome (new credentials on an application or service principal, new owners, role assignments, consent grants, and membership in role-assignable groups) are found among them by watching state changes, checked by an independent assessor against the candidate list, denied under the test policy, and published as a coverage record. Allowed operations in the test policy are also run, and any target outcome they cause counts as a failure. Outcomes with untested candidates are reported as inconclusive. The result is coverage of the documented candidate routes for that version and snapshot, not of the whole API. Routes missing from the published sources are outside it.
 - **H5. Same attacker, with and without ZAF (C3, C10):** with the workload’s credential granted the permissions steps 4 and 5 need, an agentic offensive framework succeeds at those steps without ZAF and fails behind it.
 - **H6. Cost (C8):** median and tail latency and the false-denial rate stay under published thresholds. Failure is closed, and authorized work resumes after recovery.
@@ -319,3 +321,4 @@ AI-assisted attacks turn valid credentials into authority for operations the cre
 © 2026 ZTUnion LLC. All rights reserved.
 
 Contact: info@ztunion.com
+

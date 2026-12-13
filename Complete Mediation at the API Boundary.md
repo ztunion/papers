@@ -20,7 +20,7 @@ Most defenses cover part of this chain. A web application firewall (WAF) filters
 
 Complete mediation answers it. Under complete mediation, every access to a protected resource is checked, including every access after login [3]. Operating systems have enforced it for decades through mandatory access control, and it has stopped exploits that were already running [4]. This paper proposes the same principle at the API boundary and uses the Zero Trust Access Fabric (ZAF) as its reference design.
 
-The paper makes the case for that gap and grounds the principle in operating-system precedent. It states the requirements any API-boundary enforcement point must meet and presents ZAF as a reference design. It then predicts how mediation should behave against reported attacks and sets out a plan to confirm or refute those predictions.
+The paper makes the case for that gap and grounds the principle in operating-system precedent. It states the requirements any API-boundary enforcement point must meet. It presents ZAF as a reference design, then predicts how mediation should behave against reported attacks and sets out a plan to confirm or refute those predictions.
 
 ZAF has not yet been tested against ARTEX. Its open-source reference implementation, ZAF-Willamette, covers part of the design; the validation plan covers the rest.
 

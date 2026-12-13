@@ -10,7 +10,7 @@ December 6, 2026 · ZTUnion LLC
 
 In light of recent disclosures, guidance, announcements, and speculations, this paper reviews how AI is changing cryptography and how cryptography protects AI, and closes with immediate steps for security teams.
 
-In late November, unverified rumors spread that an AI lab had broken RSA-2048. On December 2, U.S. agencies said frontier AI labs had disclosed weaknesses in some cryptography in current use. Three days later, Anthropic and OpenAI said their researchers had found them, without naming the algorithms. Chrome and Edge now plan to distrust certificate-authority keys on P-256, a widely used elliptic curve. On December 6, the Ethereum Foundation said BN254, a curve used in zero-knowledge proofs, should be treated as insecure. Several companies have moved up their own post-quantum deadlines, but U.S. and UK government deadlines have not yet changed.
+In late November, unverified rumors spread that an AI lab had broken RSA-2048. On December 2, U.S. agencies said frontier AI labs had disclosed weaknesses in some cryptography in current use. Three days later, Anthropic and OpenAI said their researchers had found them, without naming the algorithms. On December 6, the Ethereum Foundation said BN254, a curve used in zero-knowledge proofs, should be treated as insecure. Chrome, Edge, and Firefox now plan to distrust certificate-authority keys on P-256, a widely used elliptic curve, from March 15, 2027. Apple will block them the same day for every trust purpose, not only websites. Three AI labs have reportedly paused AI-powered cryptography research at the NSA's request, and Anthropic now bars customers from using Claude to develop new cryptographic attacks. Several companies have moved up their own post-quantum deadlines, but U.S. and UK government deadlines have not yet changed.
 
 AI now helps find weaknesses in cryptographic algorithms and their implementations, check security proofs and code, and locate cryptography that has to be replaced. Cryptography in turn protects the hardware, software, network, and identity stack that AI shares with conventional systems. It secures boot chains; proves what hardware and software are running; signs applications, models, and data provenance; encrypts data at rest and in transit; and authenticates users, devices, and agents. If the underlying algorithms are weakened, so is the security of both.
 
@@ -20,18 +20,32 @@ The main defenses are visibility, crypto agility, and resilience. Visibility mea
 
 ## What happened
 
-These events, from November 29 to December 6, 2026, prompted this paper. The timeline will be updated as details of the disclosures are released.
+These events, from November 29 to December 12, 2026, prompted this paper. The timeline will be updated as details of the disclosures are released.
 
-* By November 29: An unverified rumor that a frontier AI lab had broken RSA-2048 had spread on social media. No factored key or paper was published, and no lab confirmed it.\[1\]
+Unofficial posts and press reports added rumors and conflicting readings. Several companies moved up their own post-quantum deadlines.\[16\]\[17\] U.S. and UK government post-quantum deadlines have not yet changed.\[6\]\[10\]
 
-* November 30:  
-  * Germany's Federal Office for Information Security (BSI) said its cryptography experts were reviewing the RSA-2048 claims.\[2\]
+* December 10:  
+  * Mozilla said Firefox will stop trusting P-256 intermediate and root certificates from March 15, 2027, and aims to support Merkle Tree Certificates in early 2027.\[72\]
 
-  * The Guardian reported that Anthropic was expected to announce a way to break ML-KEM.\[3\]
+  * Apple barred new P-256 subordinate CAs immediately, bars P-256 signing of subscriber certificates from January 15, and blocks P-256 CA certificates for every trust purpose from March 15, 2027.\[73\]
 
-  * Later that day, Anthropic released a theoretical quantum attack on Module-LWE, a lattice problem behind ML-KEM and ML-DSA, and said it is impractical, even on a cryptographically relevant quantum computer.\[4\]
+* December 8: Anthropic barred all customers from using Claude to develop new or improved attacks on widely used cryptography.\[71\]
 
-* December 1: The UK's National Cyber Security Centre (NCSC) said the lattice research does not threaten ML-KEM and ML-DSA as standardized and deployed. Its migration advice is unchanged.\[5\]
+* December 6:  
+  * The Ethereum Foundation said BN254, a pairing-friendly elliptic curve used in zero-knowledge proofs, should be treated as insecure, including against classical attackers. It did not describe the attack or say who found it. Ethereum's base layer is not affected, but privacy applications such as Tornado Cash are.\[68\]
+
+  * Reuters reported, citing unnamed sources, that Google, OpenAI, and Anthropic had paused AI-powered cryptography research at the NSA's request. It said the NSA was weighing restrictions, such as security clearances for that work.\[70\]
+
+* December 5: Anthropic and OpenAI said their researchers had separately found the weaknesses while testing unreleased models; these are unrelated to Anthropic's lattice papers. Neither company has named the affected algorithms or published details. The companies say the weaknesses lie in the underlying mathematics and do not affect NIST's post-quantum standards.\[16\]
+
+* December 4: Microsoft Edge announced plans to distrust certificate-authority keys on P-256 from March 15, 2027, and is working toward post-quantum Merkle Tree Certificates for early 2027.\[15\] Microsoft also said Windows will stop trusting P-256 root certificates from February 23, 2027.\[69\]
+
+* December 3:  
+  * NIST said it remains confident in its post-quantum standards and will publish a more aggressive deprecation timeline for quantum-vulnerable algorithms.\[12\]
+
+  * Mozilla, not told the details, said it understands the disclosures to be a substantial advance in classical cryptanalysis of at least one widely deployed public-key system. It said Firefox will prefer P-384 when hybrid key exchange is unavailable.\[13\]
+
+  * Chrome announced plans to distrust certificate-authority keys on P-256 from March 15, 2027.\[14\]
 
 * December 2:  
   * Citing discoveries privately disclosed by frontier AI labs, the NSA told national security systems to speed up the move to post-quantum cryptography. It called the discoveries, alongside quantum computing, "a significant threat to cryptographic systems protecting sensitive information." But it set no new deadline.\[6\]
@@ -44,20 +58,16 @@ These events, from November 29 to December 6, 2026, prompted this paper. The tim
 
   * Eight technology companies, including Amazon, Apple, Google, and Microsoft, issued a joint statement late that day backing the NSA's call.\[11\]
 
-* December 3:  
-  * NIST said it remains confident in its post-quantum standards and will publish a more aggressive deprecation timeline for quantum-vulnerable algorithms.\[12\]
+* December 1: The UK's National Cyber Security Centre (NCSC) said the lattice research does not threaten ML-KEM and ML-DSA as standardized and deployed. Its migration advice is unchanged.\[5\]
 
-  * Mozilla, not told the details, said it understands the disclosures to be a substantial advance in classical cryptanalysis of at least one widely deployed public-key system. It said Firefox will prefer P-384 when hybrid key exchange is unavailable.\[13\]
+* November 30:  
+  * Germany's Federal Office for Information Security (BSI) said its cryptography experts were reviewing the RSA-2048 claims.\[2\]
 
-  * Chrome announced plans to distrust certificate-authority keys on P-256 from March 15, 2027.\[14\]
+  * The Guardian reported that Anthropic was expected to announce a way to break ML-KEM.\[3\]
 
-* December 4: Microsoft Edge announced plans to distrust certificate-authority keys on P-256 from March 15, 2027, and is working toward post-quantum Merkle Tree Certificates for early 2027.\[15\]
+  * Later that day, Anthropic released a theoretical quantum attack on Module-LWE, a lattice problem behind ML-KEM and ML-DSA, and said it is impractical, even on a cryptographically relevant quantum computer.\[4\]
 
-* December 5: Anthropic and OpenAI said their researchers had separately found the weaknesses while testing unreleased models; these are unrelated to Anthropic's lattice papers. Neither company has named the affected algorithms or published details. The companies say the weaknesses lie in the underlying mathematics and do not affect NIST's post-quantum standards.\[16\]
-
-* December 6: The Ethereum Foundation said BN254, a pairing-friendly elliptic curve used in zero-knowledge proofs, should be treated as insecure, including against classical attackers. It did not describe the attack or say who found it. Ethereum's base layer is not affected, but privacy applications such as Tornado Cash are.\[68\]
-
-Unofficial posts and press reports added rumors and conflicting readings. Several companies moved up their own post-quantum deadlines.\[16\]\[17\] U.S. and UK government post-quantum deadlines have not yet changed.\[6\]\[10\]
+* By November 29: An unverified rumor that a frontier AI lab had broken RSA-2048 had spread on social media. No factored key or paper was published, and no lab confirmed it.\[1\]
 
 ## Recent AI-assisted attacks on cryptography
 
@@ -90,7 +100,7 @@ No agency or lab has named the affected algorithms or said whether P-256 is amon
 
 If that reading is right, the exposure reaches beyond web servers. Some certificate authority (CA) keys use P-256, as does every Certificate Transparency log in Chrome's list as of December 2026, though a forged log signature alone cannot forge a certificate.\[28\] Some heavily used intermediates, such as Google Trust Services' WE1, still use P-256.\[29\] AI systems depend on the curve too: Intel's TEE attestation signs with P-256, while AMD's uses P-384.\[30\]\[31\] C2PA provenance records can be signed with ES256, the standard elliptic-curve signature algorithm (ECDSA) on P-256. The reference signing tool uses it by default.\[32\] Agent credentials can use it too (Section 11).\[33\]
 
-Browser vendors are acting without confirmation of the targets.\[34\] For certificates, Chrome recommends P-384, RSA-3072, or stronger, and for key exchange the hybrid X25519MLKEM768.\[14\] CA keys matter most: they sign every certificate beneath them, and a forged CA signature would let an attacker impersonate sites in real time. Mozilla is evaluating how to move the Web PKI, the certificate system browsers use to verify websites, off P-256.\[13\] Public certificates have no post-quantum option yet; Edge is working toward Merkle Tree Certificates, a post-quantum option, for early 2027.\[15\]
+Browser and platform vendors are acting without confirmation of the targets.\[34\] For certificates, Chrome recommends P-384, RSA-3072, or stronger, and for key exchange the hybrid X25519MLKEM768.\[14\] CA keys matter most: they sign every certificate beneath them, and a forged CA signature would let an attacker impersonate sites in real time. Chrome, Edge, and Firefox will distrust P-256 CA keys in the Web PKI, the certificate system browsers use to verify websites, from March 15, 2027.\[14\]\[15\]\[72\] Apple will block them for every trust purpose.\[73\] Public certificates have no post-quantum option yet; Edge and Firefox are working toward Merkle Tree Certificates, a post-quantum option, for early 2027.\[15\]\[72\]
 
 ### 3\. Implementation flaws and side channels
 
@@ -178,9 +188,9 @@ A verifiable identity shows which agent or workload holds a key; it does not by 
 
 ### 12\. Shorter planning horizons
 
-Cryptographic standards may not stay safe as long as planned. NIST called it prudent and urgent to re-evaluate how long quantum-vulnerable algorithms will stay adequate.\[12\] Two pressures drive this: "harvest now, decrypt later" quantum attacks on recorded traffic, and classical cryptanalysis, which needs no quantum computer and brings the same risk nearer. If an attack reaches P-256 or X25519 key exchange, traffic recorded today under them could be decrypted once that attack becomes cheap, unless it also used a post-quantum hybrid. Chrome and Edge have already set a deadline for P-256 CA keys (see What happened). Anthropic and OpenAI have moved their own migration to post-quantum cryptography forward from several years out to the first half of 2027.\[16\]
+Cryptographic standards may not stay safe as long as planned. NIST called it prudent and urgent to re-evaluate how long quantum-vulnerable algorithms will stay adequate.\[12\] Two pressures drive this: "harvest now, decrypt later" quantum attacks on recorded traffic, and classical cryptanalysis, which needs no quantum computer and brings the same risk nearer. If an attack reaches P-256 or X25519 key exchange, traffic recorded today under them could be decrypted once that attack becomes cheap, unless it also used a post-quantum hybrid. Chrome, Edge, Firefox, and Apple have already set a deadline for P-256 CA keys (see What happened). Anthropic and OpenAI have moved their own migration to post-quantum cryptography forward from several years out to the first half of 2027.\[16\]
 
-Attackers have the same tools. NIST warns they could use them to find unknown weaknesses, especially in algorithms that have had little scrutiny.\[57\] Anthropic and OpenAI are adding safeguards to stop their models from helping develop new attacks on widely used cryptography.\[16\] Review lowers the risk without removing it. The two labs say the weaknesses have always been in the mathematics. That suggests public review had missed them, though the labs do not say so. If the reading of the December disclosures is right, P-256, one of the most studied curves in use, is weaker than assumed.
+Attackers have the same tools. NIST warns they could use them to find unknown weaknesses, especially in algorithms that have had little scrutiny.\[57\] Anthropic and OpenAI are adding safeguards to stop their models from helping develop new attacks on widely used cryptography.\[16\] Anthropic now bars customers from using Claude to develop such attacks.\[71\] Review lowers the risk without removing it. The two labs say the weaknesses have always been in the mathematics. That suggests public review had missed them, though the labs do not say so. If the reading of the December disclosures is right, P-256, one of the most studied curves in use, is weaker than assumed.
 
 ### 13\. Crypto agility
 
@@ -202,7 +212,7 @@ NIST is evaluating submissions toward possible future standards for threshold sc
 
 Start with visibility: an inventory, such as a cryptographic bill of materials (CBOM), of where each algorithm and key is used, because every step below depends on it. Then take six steps; the first two are the most urgent.
 
-First, certificates and signatures. Chrome and Edge have announced a March 2027 deadline, and a forged signature would be an active threat. Site operators should obtain certificates that chain to non-P-256 CA keys before the deadline. For new keys, move to stronger options than P-256 as an interim step. Google recommends P-384 or RSA-3072,\[14\] both quantum-vulnerable and due for retirement (Section 2). This advice does not rest on public details of the attack. P-384 helps only if an attack is specific to 256-bit curves or scales slowly with curve size; RSA-3072, only if the advances are not in factoring. Public certificates have no post-quantum option yet (Section 2), so automate certificate rotation.
+First, certificates and signatures. Chrome, Edge, Firefox, and Apple have announced a March 2027 deadline, and a forged signature would be an active threat. Site operators should obtain certificates that chain to non-P-256 CA keys before the deadline; Windows drops P-256 roots earlier, on February 23.\[69\] For new keys, move to stronger options than P-256 as an interim step. Google recommends P-384 or RSA-3072,\[14\] both quantum-vulnerable and due for retirement (Section 2). This advice does not rest on public details of the attack. P-384 helps only if an attack is specific to 256-bit curves or scales slowly with curve size; RSA-3072, only if the advances are not in factoring. Public certificates have no post-quantum option yet (Section 2), so automate certificate rotation.
 
 Second, key exchange. Use hybrid key exchange such as X25519MLKEM768, and keep migrating to NIST's post-quantum standards. If an attack reaches X25519, the hybrid's security rests on ML-KEM alone. Keep HQC in view: NIST selected it as a backup key-encapsulation mechanism built on error-correcting codes rather than lattices.\[65\] It is not currently an approved CNSA 2.0 algorithm for U.S. national security systems.\[66\]
 
@@ -216,7 +226,7 @@ Sixth, agents. Give each agent a verifiable identity, but keep real credentials 
 
 ## Conclusion
 
-AI is speeding up the cryptographic lifecycle — attack, review, and redesign — and now finds weaknesses in cryptographic mathematics as well as in implementations. Anthropic and OpenAI researchers have separately found weaknesses in cryptography in current use, but the details are undisclosed. The companies say NIST's post-quantum standards are unaffected. AI and conventional systems share a stack that rests on cryptographic controls. If widely used public-key algorithms are among the targets, attestation, content provenance, and identities that rely on them are exposed. Expect more such findings and shorter deadlines. Chrome and Edge have already set a deadline for P-256, and NIST plans a more aggressive timeline for retiring quantum-vulnerable algorithms.
+AI is speeding up the cryptographic lifecycle — attack, review, and redesign — and now finds weaknesses in cryptographic mathematics as well as in implementations. Anthropic and OpenAI researchers have separately found weaknesses in cryptography in current use, but the details are undisclosed. The companies say NIST's post-quantum standards are unaffected. AI and conventional systems share a stack that rests on cryptographic controls. If widely used public-key algorithms are among the targets, attestation, content provenance, and identities that rely on them are exposed. Expect more such findings and shorter deadlines. Chrome, Edge, Firefox, and Apple have already set a deadline for P-256 CA keys, and NIST plans a more aggressive timeline for retiring quantum-vulnerable algorithms.
 
 Preparation does not depend on knowing the targets: it rests on visibility, agility, and resilience. Visibility means knowing where each algorithm and key is used. Agility means being able to replace algorithms as evidence changes. Resilience means the most valuable keys and credentials stay protected even if an algorithm fails, for example by holding them as threshold shares. Also test implementations and keep credentials out of agents' hands.
 
@@ -361,6 +371,16 @@ ZTUnion (Zero Trust Union) is a security company in Portland, Oregon. It builds 
 67. Saltzer and Schroeder, The Protection of Information in Computer Systems, Proceedings of the IEEE 63(9), 1975\.
 
 68. Drake and Sanso (Ethereum Foundation), A security warning about the BN254 curve, Dec. 6, 2026\.
+
+69. Microsoft Trusted Root Program, Program Announcements (ECDSA P-256 root certificates on Windows), Dec. 4, 2026\.
+
+70. Reuters, US NSA weighing restrictions on AI-powered cryptography work, Dec. 6, 2026\.
+
+71. Anthropic, Updates to our Usage Policy and cyber safeguards for cryptanalysis, Dec. 8, 2026\.
+
+72. Ben Wilson (Mozilla), Mozilla's PQ Transition and Intent to Distrust P-256 CA Certificates for TLS in Firefox on March 15, 2027, dev-security-policy, Dec. 10, 2026\.
+
+73. Apple, Apple Root Program Policy, version 2.1, Section 1.7.1, Dec. 10, 2026\.
 
 ##
 © 2026 ZTUnion LLC. All rights reserved.

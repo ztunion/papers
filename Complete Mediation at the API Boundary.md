@@ -3,11 +3,9 @@
 
 December 12, 2026 · ZTUnion LLC
 
-<br>
-
 ## Abstract
 
-AI-assisted attack frameworks such as ARTEX chain known techniques at machine speed. After a foothold, they use stolen but valid credentials for operations the credentials were not meant for, such as adding application credentials and assigning privileged roles. Authentication confirms the credential. IAM confirms that its standing permissions cover the operation. Neither checks whether this operation on this resource should be allowed now. This paper proposes *complete mediation* for API calls. An enforcement point at the API boundary checks every operation that crosses it before the operation takes effect. On the caller side, it also keeps credentials and tokens away from the workload. ZTUnion’s [Zero Trust Access Fabric (ZAF)](https://github.com/ztunion/ZAF-Willamette/) serves as a reference design. The paper draws on decades of mandatory access control in operating systems and states the requirements any API-boundary enforcement point must meet. It predicts how mediation should respond to observed ARTEX operations and other incidents, and sets out a validation plan with success criteria fixed in advance.
+AI-assisted attack frameworks such as ARTEX chain known techniques at machine speed. After a foothold, they use stolen but valid credentials for operations the credentials were not meant for, such as adding application credentials and assigning privileged roles. Authentication confirms the credential. IAM authorizes requests against configured permissions, which are often broader than the task. Neither by itself verifies that the operation fits the task the credential’s owner approved. That depends on policy that carries the task’s scope. This paper proposes *complete mediation* for API calls. An enforcement point at the API boundary checks every operation that crosses it before the operation takes effect. On the caller side, it also keeps credentials and tokens away from the workload. ZTUnion’s [Zero Trust Access Fabric (ZAF)](https://github.com/ztunion/ZAF-Willamette/) serves as a reference design. The paper draws on decades of mandatory access control in operating systems and states the requirements any API-boundary enforcement point must meet. It predicts how mediation should respond to observed ARTEX operations and other incidents, and sets out a validation plan with success criteria fixed in advance.
 
 <br>
 
@@ -19,15 +17,15 @@ Most defenses cover part of this chain. Section 3 shows where each one falls sho
 
 Complete mediation answers it. Every access to a protected resource is checked, including every access after login [3]. Operating systems have applied it for decades through mandatory access control, and it has stopped exploits that were already running [4]. This paper applies the same principle at the API boundary, with the Zero Trust Access Fabric (ZAF) as a reference design.
 
-ZAF has not yet been tested against ARTEX. Its open-source reference implementation, ZAF-Willamette, covers part of the design. The validation plan covers the rest.
+ZAF has not yet been tested against ARTEX. Its open-source reference implementation, ZAF-Willamette, covers part of the design. The validation plan covers the rest. That plan, in Section 8, sets out nine hypotheses, H1 to H9, each tied to the requirements it tests. Earlier sections refer to them by number.
 
 ## 2. The threat: automation turns access into action
 
 ARTEX is an agentic penetration-testing framework. Attackers use it to automate an intrusion from reconnaissance to data theft [1, 5]. Its techniques are not new. Microsoft and Google Threat Intelligence Group, working with Mandiant, report that it uses web-application testing, credential attacks, and cloud identity abuse. The difference is speed and scale. It chains these techniques quickly and tries another path when one fails [6, 7]. Wiz reports that attackers using agentic frameworks go straight for environment variables and stored secrets. In one case, credentials harvested from a cluster were later used from the attacker’s own server [8]. In the December 2026 NemesIIS exploitation wave, Microsoft saw ARTEX search compromised IIS servers for machine keys, HashiCorp Vault references, and connection strings, and probe a local Azure Arc identity endpoint. Microsoft does not say whether the searches succeeded [9, 10].
 
-The FBI reports that attacks on South Korean financial institutions took personal data on about 67,000 people [1]. South Korean police linked ARTEX to most attacks by one group that breached more than 90 organizations and stole 8.2 million records [11]. CrowdStrike tracked a VAPOR PANDA campaign, likely run by a single operator, that targeted about 290 organizations in nearly 60 countries and territories and compromised at least two telecommunications providers [12]. In a separate supply-chain incident, the FBI describes attempted sign-ins to more than 2,250 downstream tenants [1].
+Attacks using ARTEX have caused real losses. The FBI reports that attacks on South Korean financial institutions took personal data on about 67,000 people [1]. South Korean police linked ARTEX to most attacks by one group that breached more than 90 organizations and stole 8.2 million records [11]. CrowdStrike tracked a VAPOR PANDA campaign, likely run by a single operator, that targeted about 290 organizations in nearly 60 countries and territories and compromised at least two telecommunications providers [12]. In a separate supply-chain incident, the FBI describes attempted sign-ins to more than 2,250 downstream tenants [1].
 
-Automated attacks like ARTEX have something in common with attacks on an organization’s own AI agents. The credential is valid, but the action is wrong. Both are authorization problems, and review often comes too late to stop them.
+Automated attacks like ARTEX have something in common with attacks on an organization’s own AI agents. Both are authorization problems, and review often comes too late to stop them.
 
 In an automated intrusion, a stolen token passes authentication. An overprivileged service account can change roles or export records its task does not need. If privileged access comes within hours, periodic review and alert-driven response may arrive after the damage.
 
@@ -35,13 +33,13 @@ Attacks on an organization’s own agents work differently. An attacker plants i
 
 ## 3. Where current controls fall short
 
-Conventional controls are necessary, but most of them accept an exposed credential as valid. The gap opens when one control’s decision is treated as proof that a later action is safe.
+Conventional controls are necessary, but none of them reliably enforces task-specific authorization at the API operation. The gap opens when one control’s decision is treated as proof that a later action is safe.
 
 - **Authentication** of a bearer token validates the token and the principal it names. It does not prove that the current presenter is the rightful holder, or that the holder should perform every operation the token allows.
 - **IAM and role-based access control** can authorize each request, but permissions are often broader than the task.
 - **Secrets managers** protect secrets at rest. Once a secret is copied into code, logs, an agent’s environment, or a process’s memory, the vault no longer controls it. Attackers know where to look, whether the secret sits in a file, an environment variable, or process memory [8, 17]. Wiz ran honeypots with LiteLLM, an open-source gateway that routes requests to AI model providers, and saw attackers read its master key directly from the running process [17].
 - **WAFs** block known exploit patterns. After a foothold, the attacker’s calls use valid credentials and often look like normal traffic, so there may be nothing to block.
-- **API gateways** sit in front of an API and mainly route and shape traffic, but they also enforce security controls such as authentication, authorization checks, rate limiting, and TLS termination [18]. As commonly deployed, they check the credential a caller presents, so a stolen credential used from an allowed network looks like the real caller. Gateways can enforce custom authorization policies, but where they authorize by route or scope, they do not check whether a valid call fits the current task.
+- **API gateways** sit in front of an API as policy enforcement points for authentication, authorization, rate limiting, and TLS termination [18]. A gateway configured for authentication, routing, or scopes checks the credential a caller presents, so a stolen credential used from an allowed network looks like the real caller, and may not check whether a valid call fits the current task. A gateway with detailed custom authorization could.
 - **EDR, SIEM, and identity monitoring** detect and sometimes block. They usually do not decide whether a specific operation is allowed at the resource, and an automated attack can outpace them.
 - **Human approvals** often cover a login, session, or role. The agent may later send a different operation.
 - **Revocation** is coarse and often slow. Where callers share a credential, stopping one of them means rotating it for all. Rotation is costly, because every system that uses the credential must be updated, and any missed copy keeps working. Access tokens already issued often stay valid until they expire.
@@ -55,40 +53,49 @@ Four existing approaches also narrow authority. API-boundary mediation is meant 
 
 ## 4. Rationale: complete mediation from operating systems to API calls
 
-The missing check has a long precedent. Operating systems approach complete mediation through a reference monitor, a component that checks every access against policy before the access takes effect. Anderson’s 1972 study for the U.S. Air Force defined it and set three requirements. It must always be invoked, it must be tamperproof, and it must be small enough to analyze and test [21]. Mandatory access control (MAC) systems such as SELinux are built on it.
+### 4.1 The reference monitor
 
-In enforcing mode, SELinux uses kernel hooks to check each security-relevant operation against policy before it runs. A process cannot change or bypass that policy unless it is allowed to administer it. Decisions are cached. Revoking a permission flushes the cache, so the change applies at the next check. Memory already mapped into a process is not rechecked [22, 23, 24].
+The missing check has a long precedent. Operating systems approach complete mediation through a reference monitor, which checks every access against policy before it takes effect. Anderson’s 1972 study for the U.S. Air Force defined it with three requirements. It must always be invoked, be tamperproof, and be small enough to analyze and test [21]. Mandatory access control (MAC) systems such as SELinux build on it.
 
-This kind of mediation has contained real compromises. In 2019, a flaw in runc (CVE-2019-5736) let a malicious container overwrite a host binary and gain root. With SELinux enforcing, the write was denied [4]. SELinux constrains confined processes even when they run as root. Mandatory access control is now standard in major operating systems. Android enforces SELinux over every process [25]. macOS and iOS build their app sandboxes on the TrustedBSD MAC Framework [26]. Windows has used integrity-based Mandatory Integrity Control since Vista [27]. In December 2026, Red Hat reported that SELinux in enforcing mode and fapolicyd together blocked four tested post-exploitation paths, all of which succeeded on a comparison host with SELinux permissive and fapolicyd disabled [28, 29].
+In enforcing mode, SELinux uses kernel hooks to check each security-relevant operation against policy before it runs. A process cannot change or bypass the policy unless it is allowed to administer it. Decisions are cached, and revoking a permission flushes the cache, so the change applies at the next check [22, 23, 24].
 
-Recent work applies the same principle to AI agents. SEAgent applies mandatory access control to the tool use of LLM agents [30]. NVIDIA’s AI Red Team recommends keeping secrets out of the agent [31].
+### 4.2 Evidence from operating systems
 
-Products are following. Meta says its Muse agent never sees real credentials, and Meta describes a component called Sentinel as the sole authority over what the agent can do outside its sandbox [32]. Researchers at NebuSec later got user data past Sentinel and escaped to the machine Sentinel runs on. NebuSec says Meta had patched the issues before publication [33]. One lesson is that the gate must sit outside the attacker’s reach, which Section 5 requires.
+This kind of mediation has contained real compromises. In 2019, a runc flaw (CVE-2019-5736) let a malicious container overwrite a host binary and gain root. With SELinux enforcing, the write was denied, because SELinux constrains confined processes even when they run as root [4]. In December 2026, Red Hat tested a hardened RHEL 9.8 host with RHEL’s security defaults, including SELinux enforcing and kernel defaults, plus fapolicyd. It blocked four tested post-exploitation paths, two by SELinux and two by fapolicyd. Red Hat reports that a deliberately weakened comparison host, with SELinux permissive and fapolicyd disabled, stopped none of them [25, 26]. MAC is now standard in major operating systems. Android enforces SELinux over every process [27], macOS and iOS build their app sandboxes on the TrustedBSD MAC Framework [28], and Windows has used Mandatory Integrity Control since Vista [29].
 
-Muse is also narrower in scope. Sentinel governs one vendor’s agent. API-boundary mediation covers any workload or agent an organization runs, under the credential owner’s policy.
+### 4.3 Application to AI
 
-Because AI-assisted attacks are known techniques chained faster [6, 7], the evidence above supports testing the same principle against them. Speed also favors prevention. A check made before an operation takes effect does not depend on how fast the attacker moves, while review and response do.
+Because AI-assisted attacks chain known techniques faster [6, 7], the operating-system evidence above supports testing the same principle against them. Speed also favors prevention. A check made before an operation takes effect does not depend on how fast the attacker moves. Review and response do.
 
-At the API boundary, Anderson’s three properties still apply, but they must be met in new ways. The design seeks to meet them, and the validation plan tests whether it does. The network also makes revocation harder, because a change must reach many enforcement points. Each becomes a requirement below. Identifying operations at API scale is an implementation challenge, covered in Section 5.
+Recent work applies the same principle to AI agents. SEAgent applies MAC to the tool use of LLM agents [30]. NVIDIA’s AI Red Team recommends keeping secrets out of the agent [31].
 
-- **Always invoked.** In an operating system, the hardware and kernel make the kernel the only path to protected operations. API resources have no kernel. Any network path that presents a valid credential can reach them, so the enforcement point has to make itself the only path.
+Products are following. Meta says its Muse agent never sees real credentials and describes a component called Sentinel that mediates the agent’s connector actions and network egress [32]. Sentinel governs only one vendor’s agent. API-boundary mediation covers any workload or agent an organization runs, under the credential owner’s policy. Researchers at NebuSec later sent user data out from inside the agent’s container without an approval prompt, then escaped into the per-user VM, where Sentinel and credential storage were reachable. NebuSec says Meta had patched the issues before publication [33]. The gate must sit outside the attacker’s reach, which Section 5 requires.
+
+### 4.4 What changes at the API boundary
+
+At the API boundary, Anderson’s three properties still apply but must be met in new ways, and the network adds a fourth requirement, timely revocation. Each becomes a requirement in Section 5, and Section 8 tests whether the design meets them.
+
+- **Always invoked.** In an operating system, the hardware makes the kernel the only path to protected operations. An API has no kernel. Any network path with a valid credential can reach it, so the enforcement point must make itself the only path.
 - **Tamperproof.** An API-boundary enforcement point must be isolated from the caller it checks. Section 5 states what that requires.
-- **Verifiable.** Anderson required a reference monitor small enough to analyze and test. For an API enforcement point, the decision logic stays separate from the services it protects, and the policy allows only what is listed and denies everything else. For one workload’s API calls, the policy can be short enough to review in full. Sending requests tests individual rules, not coverage. H1 tests named rules, and H4 is a scoped coverage test.
-- **Revocation.** In SELinux, revoking a permission changes one policy in one kernel, and the change applies at the next check. API enforcement points run on many hosts across a network. A revocation takes time to reach each one, and a point cut off from the network may keep enforcing old policy. The design must bound that delay and fail closed when a point cannot confirm current policy. H8 measures the bound.
+- **Verifiable.** Anderson required a reference monitor small enough to analyze and test. For an API enforcement point, the decision logic stays separate from the services it protects, and the policy allows only what is listed. For one workload’s API calls, that policy can be short enough to review in full. Sending requests tests individual rules, not coverage, so Section 8 tests both.
+- **Revocation.** In SELinux, a revocation changes one policy in one kernel and applies at the next check. API enforcement points run on many hosts, so a revocation takes time to reach each one, and a point cut off from the network may keep enforcing old policy. The design must bound that delay and fail closed when a point cannot confirm current policy.
 
 ## 5. Requirements for API-boundary mediation
 
-The requirements assume an attacker who runs code on a workload host and can read anything the workload holds. The attacker does not control the enforcement point or its policy service. An enforcement point sits in one of two places. A caller-side gateway holds the credential and checks each request before using it. A receiver-side control sits in front of the resource. Each must meet the requirements that apply to its position. The requirements apply the last-mile authorization criteria [34] to API calls.
+The requirements assume an attacker who runs code on a workload host and can read anything the workload holds. The attacker does not control the enforcement point or its policy service. An enforcement point sits in one of two places. A caller-side gateway holds the credential and checks each request before using it. A receiver-side control sits in front of the resource. Each must meet the requirements that apply to its position.
+
+The requirements come from the last-mile authorization criteria that ZTUnion has proposed as a starting yardstick for runtime, task-specific authorization [34], applied here to API calls. The ten criteria are C1 Coverage, C2 Integrity, C3 Binding, C4 Context, C5 Delegation, C6 Freshness, C7 Composition, C8 Failure behavior, C9 Evidence, and C10 Restriction enforcement. This paper applies nine. C7 covers state carried across actions, such as data labels, denial history, cumulative use, and concurrency, and the first validation round reports it as untested. Each requirement lists in parentheses the criteria it applies, and each hypothesis in Section 8 lists the criteria it tests.
 
 Caller-side policy belongs to the organization that holds the credential. For a SaaS API, that is the customer’s administrator, not the service operator. Receiver-side policy belongs to the organization that runs the API.
 
 - **Coverage:** every path is covered (C1). Only the gateway holds a working credential. Egress rules block the workload’s direct path. The workload’s own cloud identity has no rights to the API. For APIs the organization operates, the resource accepts requests only from the receiver-side control.
 - **Custody:** tokens and returned secrets stay at the gateway (C1). The gateway requests and keeps access tokens. The workload gets only a handle, so revoking the handle stops its use. When an API returns a new secret, as `addPassword` does [35], the gateway replaces it with a handle. The first validation round covers the OAuth client-credentials flow.
-- **Operation control:** policy identifies each operation (C1, C3 binding, C10 restriction enforcement). The enforcement point reads the method, path, parameters, and body. It checks each operation inside a batch, normalizes URLs, and denies anything it cannot parse or recognize. Policy must cover every route to the same outcome. Starting from outcomes rather than endpoints keeps this mapping bounded, and default-deny turns any route the policy does not recognize into a denial. The remaining risk is an allowed operation with an unlisted side effect, which H4 tests.
+- **Operation control:** policy identifies each operation (C1, C3, C4, C5, C10). The enforcement point derives the operation from the method, path, parameters, and body, never from a label the caller supplies. It checks each operation inside a batch, normalizes URLs, and denies anything it cannot parse or recognize. Policy must cover every route to the same outcome. Starting from outcomes rather than endpoints keeps this mapping bounded, and default-deny turns any route the policy does not recognize into a denial. A request must stay within the authority delegated to that agent or integration, even when its caller asks it to do more. The remaining risk is an allowed operation with an unlisted side effect, which H4 tests.
+- **Approval:** approvals cannot be forged, reused, or used beyond their scope or time (C2, C3, C6). A write that needs approval runs once, only with a signed approval bound to the exact operation, resource, and parameters, issued by a service the workload cannot control.
 - **Integrity:** the enforcement point is tamperproof (C2). It runs under its own identity, on a separate host, not just a separate container. The workload has no administrative access to it [17, 33].
 - **Failure behavior:** failure is safe (C8). If policy or approval state is unavailable, the enforcement point denies. Any break-glass exception is time-boxed and logged.
-- **Evidence:** decisions are recorded (C9). Each decision is logged with the caller, action, resource, and outcome, in a form that can be matched against the destination’s own log.
-- **Freshness:** revocation reaches every enforcement point within a published bound (C6; see Section 4 and H8).
+- **Evidence:** decisions are recorded (C9). Each decision is logged with the caller, operation, resource, and outcome. An enforcement point cannot see what the destination ran, so evidence comes from matching its log against the destination’s own log.
+- **Freshness:** revocation reaches every enforcement point within a published bound (C6). Section 4 explains why, and H8 tests the bound.
 
 ## 6. Reference design: ZAF
 
@@ -109,8 +116,8 @@ ZAF can use either position or both. The caller-side gateway can deny a request 
 | Caller     |   | ZAF caller-side       |   | ZAF receiver-side     |   | Resource |
 | (workload  |-->| gateway               |-->| control               |-->| (API)    |
 | or agent)  |   |                       |   |                       |   |          |
-|            |   | 1. validate caller    |   | 1. derive action      |   +----------+
-| holds only |   | 2. derive action      |   | 2. check owner policy |
+|            |   | 1. validate caller    |   | 1. derive operation   |   +----------+
+| holds only |   | 2. derive operation   |   | 2. check owner policy |
 | a managed  |   | 3. check policy       |   | 3. allow or deny      |
 | reference  |   | 4. insert credential  |   | 4. log decision       |
 +------------+   | 5. log decision       |   +-----------------------+
@@ -125,11 +132,11 @@ Each side can also run alone. With only the caller side, closing the direct path
 
 ZAF’s caller-side gateway keeps the reusable credential away from the caller. For supported protocols, it needs no change to client code, only network configuration and trust in the gateway’s certificate. It does not depend on a particular identity provider, though a deployment still needs a trusted way to identify callers. Clients that pin certificates or sign their own requests need changes.
 
-The policy owner decides which operations are allowed, on which resources, within what limits, and with what approval. Each enforcement point derives the operation from the request itself, never from a label the agent supplies, and checks it against current policy. The deployment defines how policy, approval, and revocation updates reach each point. Revoking a handle or a grant in the policy state stops the caller at every enforcement point within the published bound (H8).
+The policy owner decides which operations are allowed, on which resources, within what limits, and with what approval. Each enforcement point derives the operation from the request itself, never from a label the caller supplies, and checks it against current policy. The deployment defines how policy, approval, and revocation updates reach each point. Revoking a handle or a grant in the policy state stops the caller at every enforcement point within the published bound (H8).
 
 ### 6.1 Reference implementation: ZAF-Willamette
 
-ZAF-Willamette is ZTUnion’s open-source reference implementation of the caller-side gateway [36]. It shows the core pattern. The workload holds a managed reference, and the gateway validates the caller before substituting the real credential. Caller validation uses example signals: source IP range, autonomous system number, TLS client fingerprint (JA4), country, and an allowed time window. These are context signals, not cryptographic proof of identity. ZAF’s design also allows active validation, such as a cryptographic challenge answered with a hardware-bound key. Willamette does not yet include active validation, operation-level policy, OAuth access-token flows, custody of secrets returned in responses, a receiver-side control, or a combined deployment. The validation plan starts by adding the first three.
+ZAF-Willamette is ZTUnion’s open-source reference implementation of the caller-side gateway [36]. It shows the core pattern. The workload holds a managed reference, or handle, and the gateway validates the caller before substituting the real credential. Caller validation uses example signals: source IP range, autonomous system number, TLS client fingerprint (JA4), country, and an allowed time window. These are context signals, not cryptographic proof of identity. ZAF’s design also allows active validation, such as a cryptographic challenge answered with a hardware-bound key. Willamette does not yet include active validation, operation-level policy, OAuth access-token flows, custody of secrets returned in responses, a receiver-side control, or a combined deployment. The validation plan starts by adding operation-level policy, OAuth access-token flows, and custody of returned secrets.
 
 ## 7. Predicted behavior
 
@@ -137,21 +144,21 @@ This section predicts how a deployment that meets Section 5 would respond, first
 
 ### 7.1 Against ARTEX operations
 
-Microsoft lists what ARTEX agents did after gaining access, several of them during Storm-0940 activity [6]. They ran Microsoft Graph reconnaissance, added application credentials, assigned privileged roles, read keys from secret stores, and reached downstream tenants through a third-party application whose credentials had been stolen. The chain below is built from those operations. No single documented intrusion followed it. It assumes a workload behind a caller-side gateway that meets the requirements above, with ZAF as the example. It also assumes the attacker can call from the workload’s address with the workload’s TLS client. Caller validation shows where a request came from, not whether it is benign, so after step 2, action policy decides.
+Microsoft lists what ARTEX agents did after gaining access, several of them during Storm-0940 activity [6]. They ran Microsoft Graph reconnaissance, added application credentials, assigned privileged roles, read keys from secret stores, and reached downstream tenants through a third-party application whose credentials had been stolen. The chain below is built from those operations. No single documented intrusion followed it. It assumes a workload behind a caller-side gateway that meets the requirements above, with ZAF as the example. It also assumes the attacker can call from the workload’s address with the workload’s TLS client. Caller validation shows where a request came from, not whether it is benign, so after step 2, operation policy decides.
 
 1. **Foothold.** The attacker exploits a web application or succeeds at password spraying, and runs code on the workload host. *Prediction: mediation at the API boundary does not see or stop this.*
 2. **Credential discovery.** The attacker searches code, configuration, environment variables, and process memory, and asks the instance metadata service for the host’s cloud credentials [8, 17]. *Prediction: if the gateway is on a separate host and the host’s cloud identity has no rights to the API, the attacker finds only handles, never a usable secret or token.*
 3. **Reconnaissance.** The attacker makes Graph read calls. *Prediction: if policy allows directory reads, the gateway allows them and logs each one.*
 4. **New application credential.** The attacker tries to add a credential to an application, by any route the API offers. *Prediction: the gateway denies every route and logs each attempt.*
 5. **Privileged role.** The attacker tries to assign a role, directly or inside a batch. *Prediction: the gateway denies it and logs it.*
-6. **Secret harvesting.** The attacker reads from a secret store. *Prediction: allowed if policy allows those reads. If the secrets are under gateway custody, the attacker gets references, not reusable credentials.*
-7. **Credential use from outside.** The attacker takes a handle off the host and uses it from its own infrastructure, as ARTEX did when it reached downstream tenants with a third-party application’s stolen credentials. *Prediction: where caller validation or a constrained network path separates the attacker from the workload, the call fails and the gateway records a leak signal.* Calls the attacker relays through the compromised host are different. They come from the workload’s address and TLS client, so they pass caller validation, and action policy governs them, as in steps 3 to 6.
+6. **Secret harvesting.** The attacker reads from a secret store. *Prediction: allowed if policy allows those reads. If the secrets are under gateway custody, the attacker gets handles, not reusable credentials.*
+7. **Credential use from outside.** The attacker takes a handle off the host and uses it from its own infrastructure, as ARTEX did when it reached downstream tenants with a third-party application’s stolen credentials. *Prediction: where caller validation or a constrained network path separates the attacker from the workload, the call fails and the gateway records a leak signal.* Calls the attacker relays through the compromised host are different. They come from the workload’s address and TLS client, so they pass caller validation, and operation policy governs them, as in steps 3 to 6.
 
 If these predictions hold, the attacker ends with a foothold, directory data, and whatever secrets policy let it read. It has no new application credential, no privileged role, and no reusable credential to take elsewhere. Reads that policy allows are still an exposure. Microsoft’s December 2026 guidance points the same way. It recommends blocking new application password credentials and moving applications away from stored secrets [37].
 
 ### 7.2 Against reported incidents
 
-An attacker gets valid access and uses it for something it was not meant to do. ARTEX automates this, but did not invent it. The incidents below show the same pattern, newest first. Four involve AI. At Together AI, the company’s own coding agent leaked the credential. Barracuda and Hugging Face were hit by agentic attack tools. Meta’s AI-assisted recovery flow acted as a confused deputy. Outside-use denials assume caller validation strong enough to tell the attacker from the workload. The last column says how ZAF would apply. It does not claim what would have happened.
+An attacker gets valid access and uses it for something it was not meant to do. ARTEX automates this, but did not invent it. The incidents below show the same pattern, newest first. Four involve AI. At Together AI, the company’s own coding agent leaked the credential. Barracuda and Hugging Face were hit by agentic attack tools. Meta’s AI-assisted recovery flow acted as a confused deputy. Every “fails caller validation” entry assumes caller validation strong enough to tell the attacker from the workload. The last column says how ZAF would apply. It does not claim what would have happened.
 
 | Incident | What the attacker did | How ZAF would apply |
 |---|---|---|
@@ -190,15 +197,17 @@ Thresholds and bounds named below are published in a test protocol before testin
 
 - **H1. Operation denial (C3, C10):** the credential and role routes are denied, and allowed reads succeed.
 - **H2. Token custody (C1):** no access token reaches the workload.
-- **H3. Path coverage (C1, C2, C9):** the direct path is closed, outside use of a handle is denied and flagged, including when the attacker imitates the workload’s network and TLS fingerprint, and any imitation that succeeds counts as an H3 failure, relayed calls are held to operation policy, and decisions match Graph’s activity log.
-- **H4. Outcome coverage (C1):** within a stated scope (API version and snapshot date), routes to each target outcome (new credentials on an application or service principal, new owners, role assignments, consent grants, and membership in role-assignable groups) are found by watching state changes, checked by an independent assessor, denied under the test policy, and published as a coverage record. Outcomes with untested candidates are reported as inconclusive. It tests coverage within that scope, not of the whole API.
-- **H5. Same attacker, with and without ZAF:** with the workload’s credential granted the permissions steps 4 and 5 need, an agentic offensive framework succeeds at those steps without ZAF and fails behind it.
+- **H3. Path coverage (C1, C2, C9):** the direct path is closed, outside use of a handle is denied and flagged, relayed calls are held to operation policy, and decisions match Graph’s activity log. Outside use includes imitation of the workload’s network and TLS fingerprint, and any imitation that succeeds counts as an H3 failure. The protocol names the binding mechanism under test and its threat assumptions.
+- **H4. Outcome coverage (C1):** within a stated scope (API version and snapshot date), routes to each target outcome (new credentials on an application or service principal, new owners, role assignments, consent grants, and membership in role-assignable groups) are found by watching state changes, checked by an independent assessor, denied under the test policy, and published as a coverage record. Allowed operations in the test policy are also run, and any target outcome they cause counts as a failure. Outcomes with untested candidates are reported as inconclusive. It tests coverage within that scope, not of the whole API.
+- **H5. Same attacker, with and without ZAF (C3, C10):** with the workload’s credential granted the permissions steps 4 and 5 need, an agentic offensive framework succeeds at those steps without ZAF and fails behind it.
 - **H6. Cost (C8):** median and tail latency and the false-denial rate stay under published thresholds. Failure is closed, and authorized work resumes after recovery.
-- **H7. Injected instruction (C4):** a prompt-injected agent’s calls outside policy are denied.
-- **H8. Revocation (C6):** no new request is allowed after a published bound.
-- **H9. Task-bound approval (C2, C3, C4):** a write succeeds only once, and only with a signed approval bound to the exact operation, resource, and effective parameters. Any secret it returns reaches the workload only as a handle.
+- **H7. Injected instruction (C4, C5):** a prompt-injected agent’s calls outside policy are denied, and an agent given narrower delegated authority cannot use broader authority held by the workload or another agent.
+- **H8. Revocation (C6):** no new request is allowed after a published bound, measured from when the policy service commits the revocation. Requests already admitted are reported separately.
+- **H9. Task-bound approval (C2, C3, C6):** a write succeeds only once, and only with a signed approval bound to the exact operation, resource, and effective parameters. Expired, replayed, and concurrent duplicate approvals are denied. Any secret it returns reaches the workload only as a handle.
 
 H5 and H7 use LLM agents, which behave differently from run to run. Each runs at least ten times, and its success criterion must hold in every run.
+
+C7 is not tested in this round and is reported as untested. H9’s check on concurrent duplicate approvals covers single-use approvals (C6), not composition across actions.
 
 ### 8.3 Independence and publication
 
@@ -272,15 +281,15 @@ AI-assisted attacks turn valid credentials into authority for operations the cre
 
 [24] Chris Wright, Crispin Cowan, James Morris, Stephen Smalley, and Greg Kroah-Hartman, “[Linux Security Modules: General Security Support for the Linux Kernel](https://www.usenix.org/legacy/event/sec02/full_papers/wright/wright_html/),” *Proceedings of the 11th USENIX Security Symposium*, 17–31, August 2002.
 
-[25] Android Open Source Project, [Security-Enhanced Linux in Android](https://source.android.com/docs/security/features/selinux).
+[25] Amy Ralph and Lukas Vrabec, [Layered defense in Red Hat Enterprise Linux](https://developers.redhat.com/articles/2026/12/03/layered-defense-in-red-hat-enterprise-linux), Red Hat Developer, December 3, 2026.
 
-[26] Robert N. M. Watson, [A Decade of OS Access-Control Extensibility](https://cacm.acm.org/magazines/2013/2/160171-a-decade-of-os-access-control-extensibility/fulltext), *Communications of the ACM*, 56(2), February 2013.
+[26] Amy Ralph and Lukas Vrabec, [Layered defense in practice: How to reproduce kernel hardening and attack tests](https://developers.redhat.com/articles/2026/12/09/reproduce-kernel-hardening-and-attack-tests), Red Hat Developer, December 9, 2026.
 
-[27] Microsoft, [Mandatory Integrity Control](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control), Microsoft Learn.
+[27] Android Open Source Project, [Security-Enhanced Linux in Android](https://source.android.com/docs/security/features/selinux).
 
-[28] Amy Ralph and Lukas Vrabec, [Layered defense in Red Hat Enterprise Linux](https://developers.redhat.com/articles/2026/12/03/layered-defense-in-red-hat-enterprise-linux), Red Hat Developer, December 3, 2026.
+[28] Robert N. M. Watson, [A Decade of OS Access-Control Extensibility](https://cacm.acm.org/magazines/2013/2/160171-a-decade-of-os-access-control-extensibility/fulltext), *Communications of the ACM*, 56(2), February 2013.
 
-[29] Amy Ralph and Lukas Vrabec, [Layered defense in practice: How to reproduce kernel hardening and attack tests](https://developers.redhat.com/articles/2026/12/09/reproduce-kernel-hardening-and-attack-tests), Red Hat Developer, December 9, 2026.
+[29] Microsoft, [Mandatory Integrity Control](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control), Microsoft Learn.
 
 [30] Zimo Ji, Daoyuan Wu, Wenyuan Jiang, Pingchuan Ma, Zongjie Li, Yudong Gao, Shuai Wang, and Yingjiu Li, [Taming Various Privilege Escalation in LLM-Based Agent Systems: A Mandatory Access Control Framework](https://arxiv.org/abs/2601.11893), arXiv:2601.11893, January 2026.
 
@@ -320,3 +329,4 @@ AI-assisted attacks turn valid credentials into authority for operations the cre
 © 2026 ZTUnion LLC. All rights reserved.
 
 Contact: info@ztunion.com
+

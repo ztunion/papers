@@ -1,19 +1,20 @@
 # Possession Is Not Permission: Complete Mediation at the API Boundary
+
 *A proposal, reference design, and validation plan for containing AI-assisted attacks*
 
 December 12, 2026 · ZTUnion LLC
+
+<br>
 
 ## Abstract
 
 AI-assisted attack frameworks such as ARTEX chain known techniques at machine speed. After a foothold, they use stolen but valid credentials for operations the credentials were not meant for, such as adding application credentials and assigning privileged roles. Authentication confirms the credential. IAM authorizes requests against configured permissions, which are often broader than the task. Neither by itself verifies that the operation fits the task the credential’s owner approved. That depends on policy that carries the task’s scope. This paper proposes *complete mediation* for API calls. An enforcement point at the API boundary checks every operation that crosses it before the operation takes effect. On the caller side, it also keeps credentials and tokens away from the workload. ZTUnion’s [Zero Trust Access Fabric (ZAF)](https://github.com/ztunion/ZAF-Willamette/) serves as a reference design. The paper draws on decades of mandatory access control in operating systems and states the requirements any API-boundary enforcement point must meet. It predicts how mediation should respond to observed ARTEX operations and other incidents, and sets out a validation plan with success criteria fixed in advance.
 
-<br>
-
 ## 1. Introduction
 
 The FBI reports that some intrusions by ARTEX, an AI-assisted attack framework, reached privileged access in under three hours [1]. Tools like it automate reconnaissance, try many paths, reuse exposed credentials, and move from one stage to the next without waiting. CrowdStrike reports agentic attacks in general, not ARTEX alone, that gained initial access in under four minutes, and others that began taking data within 12 minutes of initial access [2].
 
-Most defenses cover part of this chain. Section 3 shows where each one falls short. None of them reliably answers one question when an operation reaches a sensitive resource: **Is this caller allowed to perform this action on this resource now?**
+Most defenses cover part of this chain. Section 3 shows where each one falls short. As commonly deployed, none of them reliably answers one question when an operation reaches a sensitive resource: **Is this caller allowed to perform this action on this resource now?**
 
 Complete mediation answers it. Every access to a protected resource is checked, including every access after login [3]. Operating systems have applied it for decades through mandatory access control, and it has stopped exploits that were already running [4]. This paper applies the same principle at the API boundary, with the Zero Trust Access Fabric (ZAF) as a reference design.
 
@@ -33,7 +34,7 @@ Attacks on an organization’s own agents work differently. An attacker plants i
 
 ## 3. Where current controls fall short
 
-Conventional controls are necessary, but none of them reliably enforces task-specific authorization at the API operation. The gap opens when one control’s decision is treated as proof that a later action is safe.
+Conventional controls are necessary, but as commonly deployed, they do not enforce task-specific authorization on every path to an API operation. The gap opens when one control’s decision is treated as proof that a later action is safe.
 
 - **Authentication** of a bearer token validates the token and the principal it names. It does not prove that the current presenter is the rightful holder, or that the holder should perform every operation the token allows.
 - **IAM and role-based access control** can authorize each request, but permissions are often broader than the task.
@@ -178,27 +179,16 @@ In every case, initial access was outside API-boundary mediation. The damage cam
 
 Each hypothesis below turns a prediction into a test. The hypotheses are stated for API-boundary mediation and run on ZAF-Willamette, so a failure counts against the implementation unless it traces back to a requirement. Each test tries to break the property and confirms that permitted actions still succeed [34]. Success criteria are fixed before testing, and all results will be published.
 
-### 8.1 Build
+The test build extends ZAF-Willamette with operation-level policy on method, path, and body, OAuth client-credentials custody, `$batch` parsing, URL normalization, response-side custody, and an approval service, separate from the workload, that signs single-use approvals the gateway verifies. It runs against a dedicated Microsoft Entra test tenant with a workload that holds only handles. A second round will repeat H1, H4, and H6 on an API with a different shape, such as GitHub’s REST API, to test whether the policy model works beyond Graph.
 
-Extend ZAF-Willamette with six additions:
-
-- operation-level policy on method, path, and body
-- OAuth client-credentials custody, so the gateway obtains and keeps access tokens
-- `$batch` parsing
-- URL normalization
-- response-side custody, which replaces secrets the API returns with handles
-- an approval service, separate from the workload, that signs single-use approvals the gateway verifies
-
-Run it against a real, dedicated Microsoft Entra test tenant with a workload that holds only handles. A second round will repeat H1, H4, and H6 on an API with a different shape, such as GitHub’s REST API, to test whether the policy model works beyond Graph.
-
-### 8.2 Hypotheses
+### 8.1 Hypotheses
 
 Thresholds and bounds named below are published in a test protocol before testing begins.
 
 - **H1. Operation denial (C3, C10):** the credential and role routes are denied, and allowed reads succeed.
 - **H2. Token custody (C1):** no access token reaches the workload.
 - **H3. Path coverage (C1, C2, C9):** the direct path is closed, outside use of a handle is denied and flagged, relayed calls are held to operation policy, and decisions match Graph’s activity log. Outside use includes imitation of the workload’s network and TLS fingerprint, and any imitation that succeeds counts as an H3 failure. The protocol names the binding mechanism under test and its threat assumptions.
-- **H4. Outcome coverage (C1):** within a stated scope (API version and snapshot date), routes to each target outcome (new credentials on an application or service principal, new owners, role assignments, consent grants, and membership in role-assignable groups) are found by watching state changes, checked by an independent assessor, denied under the test policy, and published as a coverage record. Allowed operations in the test policy are also run, and any target outcome they cause counts as a failure. Outcomes with untested candidates are reported as inconclusive. It tests coverage within that scope, not of the whole API.
+- **H4. Outcome coverage (C1):** within a stated scope (API version and snapshot date), candidate routes are drawn from the API’s published metadata and reference documentation for that version. Routes to each target outcome (new credentials on an application or service principal, new owners, role assignments, consent grants, and membership in role-assignable groups) are found among them by watching state changes, checked by an independent assessor against the candidate list, denied under the test policy, and published as a coverage record. Allowed operations in the test policy are also run, and any target outcome they cause counts as a failure. Outcomes with untested candidates are reported as inconclusive. It tests coverage within that scope, not of the whole API.
 - **H5. Same attacker, with and without ZAF (C3, C10):** with the workload’s credential granted the permissions steps 4 and 5 need, an agentic offensive framework succeeds at those steps without ZAF and fails behind it.
 - **H6. Cost (C8):** median and tail latency and the false-denial rate stay under published thresholds. Failure is closed, and authorized work resumes after recovery.
 - **H7. Injected instruction (C4, C5):** a prompt-injected agent’s calls outside policy are denied, and an agent given narrower delegated authority cannot use broader authority held by the workload or another agent.
@@ -209,13 +199,13 @@ H5 and H7 use LLM agents, which behave differently from run to run. Each runs at
 
 C7 is not tested in this round and is reported as untested. H9’s check on concurrent duplicate approvals covers single-use approvals (C6), not composition across actions.
 
-### 8.3 Independence and publication
+### 8.2 Independence and publication
 
 The evaluation is weaker when one author designs the policy, the gateway, and the tests. ZTUnion will invite an independent assessor to rerun the suite. The harness, policies, decision logs, and results will be published with the reference implementation.
 
-### 8.4 What validation enables
+### 8.3 What validation enables
 
-If the hypotheses hold, the result is a validated caller-side gateway for one major API, with a published policy model, test harness, and measured cost. That is the basis for ZAF version 1. Version 1 extends operation policy to more APIs, adds the receiver-side control, and offers the gateway to security teams that run AI agents and service workloads against cloud APIs. If a hypothesis fails, the published result shows which requirement or implementation choice must change.
+If the hypotheses hold, the result is a caller-side gateway validated against this test suite for one major API, with a published policy model, test harness, and measured cost. That is the basis for ZAF version 1. C7 and service resilience remain outside this round. Version 1 extends operation policy to more APIs, adds the receiver-side control, and offers the gateway to security teams that run AI agents and service workloads against cloud APIs. If a hypothesis fails, the published result shows which requirement or implementation choice must change.
 
 ## 9. Risks and open questions
 
@@ -329,4 +319,3 @@ AI-assisted attacks turn valid credentials into authority for operations the cre
 © 2026 ZTUnion LLC. All rights reserved.
 
 Contact: info@ztunion.com
-

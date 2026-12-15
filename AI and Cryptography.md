@@ -2,7 +2,7 @@
 
 *Current research, applications, and the December 2026 disclosures*
 
-December 13, 2026 · ZTUnion
+December 2026 · ZTUnion
 <br>
 <br>
 

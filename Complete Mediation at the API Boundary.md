@@ -2,7 +2,7 @@
 
 *A proposal, reference design, and validation plan for containing AI-assisted attacks*
 
-December 2026 · ZTUnion LLC
+ZTUnion LLC
 
 <br>
 
